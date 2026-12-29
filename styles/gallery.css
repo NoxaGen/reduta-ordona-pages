@@ -1,0 +1,360 @@
+.gallery-hero {
+  min-height: clamp(380px, 52vh, 670px);
+}
+.gallery-hero .display {
+  max-width: 5.4em;
+}
+.gallery-hero.team .cover {
+  object-position: center 43%;
+}
+.collection {
+  padding-bottom: var(--gutter);
+}
+.filters,
+.album header,
+.films,
+.viewer-top,
+.viewer-foot,
+.film-arrows {
+  display: flex;
+  align-items: center;
+}
+.filters {
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-block: 32px;
+  border-bottom: 1px solid #d5d9de;
+}
+.filters a {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 11px 22px;
+  background: #e6eaf0;
+  font-size: 0.88rem;
+  font-weight: 690;
+  border-radius: 3px;
+}
+.filters a:hover {
+  background: #d6dde7;
+}
+.filters [aria-current],
+.filters [aria-current]:hover {
+  background: var(--ink);
+  color: white;
+}
+.filters .icon {
+  width: 17px;
+}
+.play {
+  fill: currentColor;
+}
+.album {
+  padding-block: clamp(36px, 4vw, 70px);
+}
+.album + .album {
+  border-top: 1px solid #d5d9de;
+}
+.album header,
+.viewer-top,
+.viewer-foot {
+  justify-content: space-between;
+  gap: 18px;
+}
+.album header {
+  margin-bottom: 26px;
+}
+.album .display {
+  font-size: clamp(2rem, 3.8vw, 4.7rem);
+}
+.album .eyebrow {
+  color: var(--grey);
+  font-size: 0.77rem;
+}
+.count {
+  color: var(--grey);
+  white-space: nowrap;
+  align-self: end;
+  font-weight: 600;
+}
+.films {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  gap: 14px;
+  align-items: stretch;
+}
+.films::-webkit-scrollbar {
+  display: none;
+}
+.film-arrows {
+  gap: 10px;
+}
+.film-arrows .circle {
+  border: 1px solid #acb6c4;
+}
+.film-arrows .circle:hover {
+  color: white;
+}
+.film-arrows .circle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.film-arrows button:first-child,
+.back {
+  transform: rotate(180deg);
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 18px);
+  grid-auto-rows: clamp(172px, 17vw, 290px);
+  grid-auto-flow: dense;
+}
+.photos .media-tile:first-child {
+  grid-row: span 2;
+  grid-column: span 2;
+}
+.photos .media-tile:nth-child(11n + 9) {
+  grid-column: span 2;
+}
+.media-tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--deep);
+  color: #fff;
+}
+.media-tile:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--hot);
+  z-index: 1;
+}
+.media-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  transition: transform 0.55s;
+}
+.media-tile:hover img {
+  transform: scale(1.05);
+}
+.photos .media-tile:after {
+  content: "↗";
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #070e1ca3;
+  opacity: 0;
+  transition: 0.2s;
+}
+.photos .media-tile:hover:after {
+  opacity: 1;
+}
+.movie {
+  isolation: isolate;
+  flex: 0 0 calc((100% - 70px) / 6);
+  scroll-snap-align: start;
+  aspect-ratio: 9/16;
+}
+.movie img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.time {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #070e1cce;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 680;
+  letter-spacing: 0.03em;
+}
+.movie-info {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 64px 10% 12%;
+  background: linear-gradient(transparent, #020916fa 77%);
+}
+.movie-info span {
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  margin-bottom: 14px;
+}
+.movie-info strong {
+  display: block;
+  font: 400 clamp(1.1rem, 1.45vw, 1.6rem) / 1.2 var(--display);
+  text-transform: uppercase;
+  transform: skewX(-5deg);
+}
+.expand-album {
+  display: flex;
+  margin: 24px auto 0;
+}
+.expand-album[aria-expanded="true"] path {
+  d: path("M4 12h16");
+}
+body:has(.viewer[open]) {
+  overflow: hidden;
+}
+.viewer {
+  padding: 0;
+  border: 0;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  background: #040916f7;
+  color: white;
+  overscroll-behavior: contain;
+}
+.viewer::backdrop {
+  background: #050a14;
+}
+.viewer-layout {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) 4% max(14px, env(safe-area-inset-bottom));
+}
+.viewer-count {
+  font-size: 0.85rem;
+  font-weight: 680;
+  letter-spacing: 0.04em;
+}
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  grid-template: 100% / 100%;
+}
+.stage img,
+.stage video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.stage img {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.viewer-foot {
+  justify-self: center;
+  width: min(100%, 960px);
+}
+.viewer-foot p {
+  text-align: center;
+  line-height: 1.35;
+  font-size: clamp(0.8rem, 1.4vw, 1rem);
+}
+.viewer .circle {
+  flex: none;
+}
+@media (max-width: 1200px) {
+  .movie {
+    flex-basis: calc((100% - 56px) / 5);
+  }
+}
+@media (max-width: 980px) {
+  .movie {
+    flex-basis: calc((100% - 42px) / 4);
+  }
+  .filters a {
+    font-size: 0.79rem;
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 800px) {
+  .photos {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 36vw;
+  }
+  .photos .media-tile:first-child {
+    grid-row: span 1;
+    grid-column: span 2;
+  }
+  .movie {
+    flex-basis: calc((100% - 28px) / 3);
+  }
+  .filters {
+    padding-block: 22px;
+    gap: 7px;
+  }
+  .count {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .movie {
+    flex-basis: 46%;
+  }
+  .films {
+    gap: 10px;
+  }
+  .movie-info {
+    padding: 46px 12px 16px;
+  }
+  .movie-info span {
+    margin-bottom: 9px;
+    width: 32px;
+    height: 32px;
+  }
+  .movie-info strong {
+    font-size: clamp(0.94rem, 4vw, 1.26rem);
+  }
+  .album header {
+    margin-bottom: 20px;
+    gap: 8px;
+  }
+  .album .eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+  }
+  .album .display {
+    font-size: clamp(1.72rem, 6.6vw, 2.4rem);
+  }
+  .film-arrows {
+    gap: 5px;
+  }
+  .film-arrows .circle {
+    width: 37px;
+    height: 37px;
+  }
+  .filters a {
+    font-size: 0.75rem;
+    padding: 9px 10px;
+  }
+  .viewer-foot {
+    gap: 9px;
+  }
+  .viewer-layout {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .gallery-hero.team .cover {
+    object-position: 54% center;
+  }
+  .gallery-hero .display {
+    max-width: none;
+  }
+}
