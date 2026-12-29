@@ -33,6 +33,8 @@
     <link rel="stylesheet" href="styles/home.css" />
     <script src="scripts/site.js" defer></script>
     <script src="scripts/snow.js" defer></script>
+    <link rel="stylesheet" href="styles/viewer.css" />
+    <script src="scripts/viewer.js" defer></script>
     <script src="scripts/home.js" defer></script>
     <script src="scripts/jersey.js" defer></script>
     <link rel="stylesheet" href="styles/jersey.css" />
@@ -77,7 +79,8 @@
         <nav id="menu" aria-label="Menu główne">
           <a href="index.html" aria-current="page">Start</a>
           <a href="o-nas.html">O klubie</a>
-          <a href="#treningi">Treningi</a>
+          <a href="treningi.html">Treningi</a>
+          <a href="turnieje.html">Turnieje</a>
           <a href="galeria.html">Galeria</a>
           <a href="informacje.html#cennik">Cennik</a>
           <a href="informacje.html#kontakt">Kontakt</a>
@@ -228,12 +231,7 @@
                   </svg>
                 </a>
               </div>
-              <a
-                class="address"
-                href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x471b31a20284c60f:0x254a14dd1a211203"
-                target="_blank"
-                rel="noopener"
-              >
+              <a class="address" href="informacje.html#dojazd">
                 <svg
                   class="icon icon-pin"
                   aria-hidden="true"
@@ -438,7 +436,7 @@
             </a>
           </div>
           <div class="activities">
-            <a class="activity" href="informacje.html#pierwszy-trening" data-panel="oferta-trening">
+            <a class="activity" href="treningi.html#pierwszy-raz" data-panel="oferta-trening">
               <img
                 src="images/klub/trener-marek-klimkowski.webp"
                 loading="lazy"
@@ -486,7 +484,7 @@
                     <path d="M3 12h17m-7-7 7 7-7 7" /></svg
                 ></span></div
             ></a>
-            <a class="activity" href="o-nas.html#turnieje" data-panel="oferta-zawody">
+            <a class="activity" href="turnieje.html" data-panel="oferta-zawody">
               <img
                 src="images/klub/lucznicy-na-zawodach.webp"
                 loading="lazy"
@@ -627,8 +625,8 @@
                   Masz już doświadczenie? Możesz wynająć tor, wypożyczyć sprzęt i popracować nad konkretnym
                   elementem techniki. Zadzwoń przed przyjazdem i powiedz, z jakiego łuku strzelasz.
                 </p>
-                <a class="button" href="informacje.html#pierwszy-trening"
-                  >Umów trening
+                <a class="button" href="treningi.html#pierwszy-raz"
+                  >Zaplanuj trening
                   <svg
                     class="icon icon-arrow"
                     aria-hidden="true"
@@ -678,8 +676,8 @@
                   W plenerze do gry wchodzi wiatr. Na kolejnych seriach uczymy się obserwować jego kierunek i
                   korygować celowanie. Na oba tory zabierz wygodne buty i bluzę z dopasowanymi rękawami.
                 </p>
-                <a class="button" href="informacje.html#dojazd"
-                  >Zobacz dojazd
+                <a class="button" href="treningi.html#tory"
+                  >Poznaj tory
                   <svg
                     class="icon icon-arrow"
                     aria-hidden="true"
@@ -730,7 +728,7 @@
                   Nasi łucznicy startowali już w Grand Prix Wielkopolski i stawali na podium w Poznaniu.
                   Chcemy regularnie rywalizować w regionie i zdobywać punkty w ogólnopolskich rankingach.
                 </p>
-                <a class="button" href="o-nas.html#turnieje"
+                <a class="button" href="turnieje.html"
                   >Zobacz nasze wyniki
                   <svg
                     class="icon icon-arrow"
@@ -885,8 +883,8 @@
                   nie przyjmujemy jeszcze rezerwacji na gry. Już dziś możesz zapytać o zwykły trening w
                   grupie.
                 </p>
-                <a class="button" href="informacje.html#kontakt"
-                  >Zapytaj o trening
+                <a class="button" href="treningi.html#grupa"
+                  >Trening dla grup
                   <svg
                     class="icon icon-arrow"
                     aria-hidden="true"
@@ -1288,6 +1286,39 @@
           </div>
         </div>
       </section>
+      <aside class="challenge">
+        <div class="wrap challenge-inner">
+          <img
+            src="images/klub/od-pudla-do-dziesiatki.webp"
+            alt="Łucznik w czerwonej koszulce celuje do tarczy o zachodzie słońca"
+            width="1200"
+            height="680"
+            loading="lazy"
+          />
+          <div>
+            <p class="eyebrow">Cztery strzały · Interaktywna historia</p>
+            <h2 class="display">Od pudła <em>do dziesiątki</em></h2>
+            <p class="lead">
+              Pierwsza strzała ląduje w trawie. Zobacz, jak skupienie, koordynacja i cierpliwość pomagają
+              trafić w złoto.
+            </p>
+            <a class="button" href="czlonkostwo.html"
+              >Oddaj pierwszy strzał
+              <svg
+                class="icon icon-arrow"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12h17m-7-7 7 7-7 7" /></svg
+            ></a>
+          </div>
+        </div>
+      </aside>
       <section
         class="section light reviews"
         aria-labelledby="reviews-title"
@@ -1980,7 +2011,7 @@
               W rocznicę obrony warszawskiej reduty nr 54 spotkaliśmy się z łukami na torze w Starym Mieście.
               Zobacz, jak wyglądał nasz turniej od pierwszej serii po rozdanie dyplomów.
             </p>
-            <a class="button" href="galeria.html#obrona-reduty"
+            <a class="button" href="turnieje.html#obrona-reduty"
               >Zobacz relację
               <svg
                 class="icon icon-arrow"
@@ -2008,6 +2039,94 @@
               >
                 <path d="M5 19 19 5M5 5h14v14" /></svg
             ></a>
+          </div>
+        </div>
+      </section>
+      <section class="section club-stories" id="z-zycia-klubu">
+        <div class="wrap">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Zdjęcia i filmy</p>
+              <h2 class="display">Z życia <em>Reduty</em></h2>
+            </div>
+            <a class="text-link" href="galeria.html"
+              >Cała galeria
+              <svg
+                class="icon icon-arrow"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12h17m-7-7 7 7-7 7" /></svg
+            ></a>
+          </div>
+          <div class="bulletin">
+            <a class="lead-story" href="turnieje.html#puchar-lesnika"
+              ><img
+                loading="lazy"
+                src="images/klub/puchar-ks-lesnik.webp"
+                alt="Podium seniorek podczas Pucharu KS Leśnik w Poznaniu" />
+              <span class="story-date">26 września 2026</span>
+              <div>
+                <h3 class="display">Trzy medale <br />w Poznaniu</h3>
+                <span class="text-link"
+                  >Wyniki Pucharu KS Leśnik
+                  <svg
+                    class="icon icon-arrow"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 12h17m-7-7 7 7-7 7" /></svg
+                ></span></div
+            ></a>
+            <a
+              href="media/obrona-reduty-2026.mp4"
+              data-title="Obrona Reduty"
+              class="film-link"
+              data-set="migawki"
+              ><img loading="lazy" src="images/galeria/obrona-reduty-2026.webp" alt="" /><span
+                class="reel-play"
+                ><svg
+                  class="icon play"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 4v16l12-8z" /></svg></span
+              ><span class="reel-time">1:25</span><strong>Obrona Reduty</strong></a
+            ><a
+              href="media/rodzinne-lucznictwo.mp4"
+              data-title="Tata i córka na torze"
+              class="film-link"
+              data-set="migawki"
+              ><img loading="lazy" src="images/galeria/rodzinne-lucznictwo.webp" alt="" /><span
+                class="reel-play"
+                ><svg
+                  class="icon play"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 4v16l12-8z" /></svg></span
+              ><span class="reel-time">2:53</span><strong>Tata i córka na torze</strong></a
+            >
           </div>
         </div>
       </section>
@@ -2197,7 +2316,8 @@
             <h2>Klub</h2>
             <a href="o-nas.html">O Reducie</a>
             <a href="o-nas.html#trener">Trener</a>
-            <a href="o-nas.html#turnieje">Turnieje i wyniki</a>
+            <a href="turnieje.html">Turnieje i wyniki</a>
+            <a href="czlonkostwo.html#co-daje-lucznictwo">Co daje łucznictwo?</a>
             <a href="galeria.html">Zdjęcia i filmy</a>
             <a href="index.html#opinie">Opinie</a>
             <a href="index.html#koszulka">Koszulka klubowa</a>
@@ -2205,7 +2325,7 @@
           <nav aria-label="Treningi">
             <h2>Treningi</h2>
             <a href="informacje.html#godziny">Godziny treningów</a>
-            <a href="informacje.html#pierwszy-trening">Pierwszy trening</a>
+            <a href="treningi.html#plan">Wybierz trening</a>
             <a href="index.html#luki">Rodzaje łuków</a>
             <a href="informacje.html#cennik">Cennik</a>
             <a href="informacje.html#dojazd">Dojazd od Ferio</a>

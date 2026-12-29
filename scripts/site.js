@@ -1,7 +1,7 @@
 const header = document.querySelector(".masthead");
 const toggle = header.querySelector(".toggle");
 const menu = document.getElementById("menu");
-const mobile = window.matchMedia("(max-width: 900px)");
+const mobile = window.matchMedia("(max-width: 1020px)");
 
 function setMenu(open) {
   toggle.setAttribute("aria-expanded", String(open));
@@ -16,13 +16,8 @@ function updateHeader() {
 
 function markSection() {
   const links = Array.from(menu.querySelectorAll("a"));
-  const targets = {
-    "#dojazd": "#kontakt",
-    "#pierwszy-trening": "#kontakt",
-    "#godziny": document.querySelector(".contact-desk") ? "#kontakt" : "#treningi",
-    "#luki": "#treningi",
-  };
-  const hash = targets[location.hash] ?? location.hash;
+  const forContact = ["#dojazd", "#pierwszy-trening", "#godziny"].includes(location.hash);
+  const hash = forContact ? "#kontakt" : location.hash;
   const current = links.find((link) => link.pathname === location.pathname && link.hash === hash);
   if (!current) return;
   for (const link of links) link.removeAttribute("aria-current");

@@ -1616,3 +1616,120 @@ html:has(.club-film[open], .activity-info[open]) {
     gap: 16px;
   }
 }
+
+.challenge {
+  background: #121f37;
+}
+.challenge-inner {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  align-items: center;
+  gap: clamp(28px, 6vw, 104px);
+  padding-block: clamp(42px, 5vw, 82px);
+}
+.challenge img {
+  width: 100%;
+  clip-path: polygon(5% 0, 100% 0, 100% 91%, 95% 100%, 0 100%, 0 9%);
+}
+.challenge .display {
+  font-size: clamp(2.4rem, 4.1vw, 4.4rem);
+}
+.challenge .lead {
+  margin-block: 18px 26px;
+  max-width: 45ch;
+}
+.bulletin {
+  display: grid;
+  grid-template-columns: 2.45fr 1fr 1fr;
+  gap: clamp(12px, 1.5vw, 26px);
+}
+.bulletin a {
+  min-width: 0;
+}
+.bulletin .film-link {
+  aspect-ratio: 9/16;
+}
+.lead-story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 54px);
+  color: white;
+  background: var(--deep);
+}
+.lead-story img,
+.lead-story:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  transition: transform 0.5s;
+}
+.lead-story img {
+  object-position: center;
+}
+.lead-story:after {
+  content: "";
+  background: linear-gradient(180deg, #0b14262e, transparent 36%, #050d21e8 96%);
+}
+.lead-story:hover img {
+  transform: scale(1.05);
+}
+.lead-story .display {
+  font-size: clamp(2.3rem, 3.8vw, 4.5rem);
+  margin-bottom: 10px;
+}
+.story-date {
+  background: var(--red);
+  font-weight: 760;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.73rem;
+  padding: 6px 12px;
+  transform: skewX(-6deg);
+}
+@media (max-width: 860px) {
+  .challenge-inner {
+    grid-template-columns: 1fr;
+  }
+  .challenge img {
+    max-height: 360px;
+    object-fit: contain;
+  }
+  .challenge .display {
+    font-size: clamp(2.2rem, 7vw, 3.8rem);
+  }
+  .bulletin {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lead-story {
+    grid-column: span 2;
+    min-height: clamp(315px, 65vw, 480px);
+  }
+  .bulletin .film-link {
+    aspect-ratio: 4/5;
+  }
+  .lead-story .text-link {
+    font-size: 0.7rem;
+  }
+  .lead-story img {
+    object-position: 44% 34%;
+  }
+}
+@media (max-width: 400px) {
+  .bulletin .film-link strong {
+    font-size: 1.08rem;
+  }
+  .challenge .eyebrow {
+    font-size: 0.56rem;
+  }
+  .lead-story .text-link {
+    font-size: 0.63rem;
+  }
+}

@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://reduta-ordona.pl/</loc>
+    <image:image><image:loc>https://reduta-ordona.pl/images/klub/od-pudla-do-dziesiatki.webp</image:loc></image:image>
     <lastmod>2026-12-29</lastmod>
     <image:image><image:loc>https://reduta-ordona.pl/images/klub/hala-reduty-zima.webp</image:loc></image:image>
     <image:image><image:loc>https://reduta-ordona.pl/images/klub/lucznicy-przy-tarczach.webp</image:loc></image:image>
@@ -18,6 +19,7 @@
   </url>
   <url>
     <loc>https://reduta-ordona.pl/o-nas.html</loc>
+    <image:image><image:loc>https://reduta-ordona.pl/images/klub/polskie-flagi-na-reducie-ordona.webp</image:loc></image:image>
     <lastmod>2026-12-29</lastmod>
     <image:image><image:loc>https://reduta-ordona.pl/images/klub/trener-z-lukiem.webp</image:loc></image:image>
     <image:image><image:loc>https://reduta-ordona.pl/images/klub/podium-lucznikow.webp</image:loc></image:image>
@@ -91,5 +93,23 @@
     <lastmod>2026-12-29</lastmod>
     <image:image><image:loc>https://reduta-ordona.pl/images/klub/dojazd-do-reduty.webp</image:loc></image:image>
     <image:image><image:loc>https://reduta-ordona.pl/images/klub/dojazd-ferio-reduta-ordona.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://reduta-ordona.pl/turnieje.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <image:image><image:loc>https://reduta-ordona.pl/images/klub/puchar-ks-lesnik.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/klub/podium-lucznikow.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/klub/druzyna-reduty.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/galeria/obrona-reduty-2026-lucznicy-na-linii.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/galeria/obrona-reduty-2026-karty-wynikow.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://reduta-ordona.pl/treningi.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <image:image><image:loc>https://reduta-ordona.pl/images/klub/tarcze-lucznicze.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/klub/trener-marek-klimkowski.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/galeria/reduta-ordona-trening-plenerowy.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/galeria/reduta-ordona-wspolny-trening.webp</image:loc></image:image>
+    <image:image><image:loc>https://reduta-ordona.pl/images/galeria/reduta-ordona-tarcze-w-plenerze.webp</image:loc></image:image>
   </url>
 </urlset>

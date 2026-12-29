@@ -34,6 +34,8 @@
     <script src="scripts/site.js" defer></script>
     <link rel="stylesheet" href="styles/gallery.css" />
     <script src="scripts/gallery.js" defer></script>
+    <link rel="stylesheet" href="styles/viewer.css" />
+    <script src="scripts/viewer.js" defer></script>
   </head>
   <body class="inner-page">
     <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -45,7 +47,8 @@
         <nav id="menu" aria-label="Menu główne">
           <a href="index.html">Start</a>
           <a href="o-nas.html">O klubie</a>
-          <a href="index.html#treningi">Treningi</a>
+          <a href="treningi.html">Treningi</a>
+          <a href="turnieje.html">Turnieje</a>
           <a href="galeria.html" aria-current="page">Galeria</a>
           <a href="informacje.html#cennik">Cennik</a>
           <a href="informacje.html#kontakt">Kontakt</a>
@@ -305,6 +308,20 @@
                 <div>
                   <p class="eyebrow">Stare Miasto · 6 września 2026</p>
                   <h2 class="display">Obrona Reduty</h2>
+                  <a class="text-link" href="turnieje.html#obrona-reduty"
+                    >Relacja z turnieju
+                    <svg
+                      class="icon icon-arrow"
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 12h17m-7-7 7 7-7 7" /></svg
+                  ></a>
                 </div>
                 <span class="count">32 zdjęcia</span>
               </header>
@@ -622,8 +639,22 @@
             <section class="album" id="puchar-lesnika">
               <header>
                 <div>
-                  <p class="eyebrow">Poznań · Zawody łucznicze</p>
+                  <p class="eyebrow">Poznań · 26 września 2026</p>
                   <h2 class="display">Puchar KS Leśnik</h2>
+                  <a class="text-link" href="turnieje.html#puchar-lesnika"
+                    >Wyniki Reduty
+                    <svg
+                      class="icon icon-arrow"
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 12h17m-7-7 7 7-7 7" /></svg
+                  ></a>
                 </div>
                 <span class="count">12 zdjęć</span>
               </header>
@@ -763,6 +794,20 @@
                 <div>
                   <p class="eyebrow">Stare Miasto · Treningi i barwy klubowe</p>
                   <h2 class="display">Życie klubu</h2>
+                  <a class="text-link" href="treningi.html"
+                    >Poznaj treningi
+                    <svg
+                      class="icon icon-arrow"
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 12h17m-7-7 7 7-7 7" /></svg
+                  ></a>
                 </div>
                 <span class="count">9 zdjęć</span>
               </header>
@@ -873,59 +918,6 @@
           </div>
         </div>
       </div>
-      <dialog class="viewer" aria-label="Podgląd galerii">
-        <div class="viewer-layout">
-          <div class="viewer-top">
-            <span class="viewer-count"></span
-            ><button type="button" class="circle close" aria-label="Zamknij podgląd" autofocus>
-              <svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 5l14 14m0-14L5 19" />
-              </svg>
-            </button>
-          </div>
-          <div class="stage"></div>
-          <div class="viewer-foot">
-            <button type="button" class="circle back" aria-label="Poprzedni materiał">
-              <svg
-                class="icon icon-arrow"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M3 12h17m-7-7 7 7-7 7" />
-              </svg>
-            </button>
-            <p aria-live="polite"></p>
-            <button type="button" class="circle forward" aria-label="Następny materiał">
-              <svg
-                class="icon icon-arrow"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M3 12h17m-7-7 7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </dialog>
     </main>
     <footer class="site-footer">
       <div class="wrap">
@@ -992,7 +984,8 @@
             <h2>Klub</h2>
             <a href="o-nas.html">O Reducie</a>
             <a href="o-nas.html#trener">Trener</a>
-            <a href="o-nas.html#turnieje">Turnieje i wyniki</a>
+            <a href="turnieje.html">Turnieje i wyniki</a>
+            <a href="czlonkostwo.html#co-daje-lucznictwo">Co daje łucznictwo?</a>
             <a href="galeria.html">Zdjęcia i filmy</a>
             <a href="index.html#opinie">Opinie</a>
             <a href="index.html#koszulka">Koszulka klubowa</a>
@@ -1000,7 +993,7 @@
           <nav aria-label="Treningi">
             <h2>Treningi</h2>
             <a href="informacje.html#godziny">Godziny treningów</a>
-            <a href="informacje.html#pierwszy-trening">Pierwszy trening</a>
+            <a href="treningi.html#plan">Wybierz trening</a>
             <a href="index.html#luki">Rodzaje łuków</a>
             <a href="informacje.html#cennik">Cennik</a>
             <a href="informacje.html#dojazd">Dojazd od Ferio</a>

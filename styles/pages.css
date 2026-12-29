@@ -603,3 +603,37 @@ figcaption {
     gap: 12px;
   }
 }
+
+.poem {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: clamp(20px, 5vw, 96px);
+  border-top: 1px solid #fbe2b845;
+  align-items: center;
+  padding-top: clamp(40px, 6vw, 90px);
+  margin-top: clamp(68px, 8vw, 136px);
+}
+.poem blockquote {
+  font:
+    italic 400 clamp(1.8rem, 3.13vw, 3.76rem) / 1.18 Georgia,
+    serif;
+  color: #fbe2b8;
+  max-width: 27ch;
+  margin-bottom: 18px;
+}
+.poem .text-link {
+  margin-top: 22px;
+}
+.story .poem img {
+  height: clamp(245px, 24vw, 390px);
+  object-position: center 18%;
+}
+@media (max-width: 650px) {
+  .poem {
+    grid-template-columns: 100%;
+    gap: 30px;
+  }
+  .story .poem img {
+    height: 225px;
+  }
+}
