@@ -95,15 +95,17 @@
   gap: 12px;
   min-width: 195px;
 }
-.scroll-hint {
-  display: none;
-  align-items: center;
-  gap: 6px;
+.quest-controls .release {
+  min-height: 44px;
+  font-size: 0.77rem;
   color: #c1cde0;
-  font-size: 0.85rem;
+  gap: 6px;
 }
-.scroll-story .scroll-hint {
-  display: flex;
+.quest-controls .release .icon {
+  width: 17px;
+}
+.quest-controls .play-range {
+  touch-action: none;
 }
 .quest-picture {
   grid-area: scene;
@@ -174,7 +176,7 @@
     padding: 12px 19px;
     font-size: 0.75rem;
   }
-  .scroll-hint {
+  .quest-controls .release {
     font-size: 0.73rem;
   }
   .chapters p {
@@ -282,7 +284,7 @@
   .quest-controls {
     gap: 8px;
   }
-  .quest-controls .scroll-hint {
+  .quest-controls .release {
     font-size: 0.68rem;
   }
   .chapters p {

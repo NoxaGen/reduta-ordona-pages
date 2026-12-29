@@ -66,11 +66,7 @@
       after.hidden = !hit;
       ready = hit;
       title.dataset.scene = String(index);
-      title.textContent = !hit
-        ? "Oddaj strzał"
-        : index === shots.length - 1
-          ? "Zagraj ponownie"
-          : "Kolejny strzał";
+      title.textContent = hit && index === shots.length - 1 ? "Od początku" : "Dalej";
       label.hidden = !hit;
     }
     const shake = hit || reduced.matches ? 0 : (1 - flight) * Math.sin(phase * 36) * (3 - index) * 0.32;
