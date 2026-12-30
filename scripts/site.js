@@ -41,7 +41,6 @@ header.addEventListener("keydown", (event) => {
 mobile.addEventListener("change", () => setMenu(false));
 window.addEventListener("scroll", updateHeader, { passive: true });
 window.addEventListener("hashchange", markSection);
-document.querySelector("[data-year]").textContent = Math.max(2026, new Date().getFullYear());
 header.classList.add("is-ready");
 updateHeader();
 markSection();

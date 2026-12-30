@@ -88,13 +88,10 @@
 }
 .hero-actions .button {
   padding-inline: clamp(25px, 2.25vw, 42px);
-  gap: clamp(20px, 2.4vw, 36px);
+  gap: 12px;
   min-height: clamp(54px, 4.15vw, 68px);
 }
-.hero-actions .icon-arrow {
-  width: 24px;
-  height: 24px;
-}
+
 .hero-actions .button {
   white-space: nowrap;
   font-weight: 760;
@@ -105,7 +102,6 @@
 .hero-actions .hero-gallery {
   position: relative;
   isolation: isolate;
-  gap: 12px;
   background: #ffffffa6;
 }
 .hero-gallery::before {
@@ -126,7 +122,7 @@
 .hero-gallery:is(:hover, :focus-visible)::before {
   opacity: 0;
 }
-.hero-actions .hero-gallery .icon {
+.hero-actions .button .icon {
   stroke-width: 1.75;
   width: 1.45em;
   height: 1.45em;
@@ -595,16 +591,11 @@ html:has(.activity-info[open]) {
   .hero-actions .button {
     font-size: clamp(0.69rem, 2.78vw, 0.85rem);
     letter-spacing: 0.025em;
-    gap: 10px;
-  }
-  .hero-actions .button {
+    gap: 7px;
     min-height: 48px;
-    padding-inline: 21px;
+    padding-inline: clamp(12px, 3.8vw, 21px);
   }
-  .hero-actions .icon-arrow {
-    width: 19px;
-    height: 19px;
-  }
+
   .hero-base .scroll-link {
     display: none;
   }
@@ -617,10 +608,10 @@ html:has(.activity-info[open]) {
 }
 @media (max-width: 365px) and (orientation: portrait) {
   .hero-actions {
-    gap: 13px;
+    gap: 6px;
   }
   .hero-actions .button {
-    padding-inline: 17px;
+    padding-inline: 12px;
     gap: 6px;
   }
   .hero-invite > p {

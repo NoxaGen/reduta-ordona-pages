@@ -563,10 +563,11 @@ summary {
   font-weight: 600;
   color: white;
 }
-.icon-cross {
+.icon-swords {
   color: var(--hot);
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.55;
 }
 @media (max-width: 1020px) {
   .footer-grid {
