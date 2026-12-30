@@ -26,7 +26,7 @@ class RangeBoard {
       cache: "no-store",
       headers: body ? { "Content-Type": "application/json" } : {},
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(8500),
+      signal: window.AbortSignal?.timeout?.(8500),
     });
     const data = await res.json();
     if (!res.ok && !data.error) throw new Error("Ranking unavailable");
@@ -37,11 +37,16 @@ class RangeBoard {
     this.match = null;
     this.el.hidden = true;
     this.form.reset();
-    this.token = this.local
-      ? null
-      : this.request({ action: "begin" })
-          .then((data) => data.token)
-          .catch(() => null);
+    this.token = this.local ? null : this.openRun();
+  }
+
+  async openRun() {
+    try {
+      const data = await this.request({ action: "begin" });
+      return data.token || null;
+    } catch {
+      return null;
+    }
   }
 
   rows() {
@@ -103,10 +108,21 @@ class RangeBoard {
           "Do TOP 10 potrzeba więcej niż " +
           rows[9].points +
           " pkt. Przy remisie liczy się wcześniejszy wynik.";
-      } else if (!this.local && !(await this.token)) {
-        if (this.match === match)
-          this.message.textContent = "Brak sesji. Włącz ciasteczka i zagraj jeszcze raz.";
-      } else if (this.match === match) {
+      } else {
+        if (!this.local && !(await this.token)) {
+          if (this.match !== match) return;
+          this.message.textContent = "Ponownie łączę z rankingiem…";
+          this.token = this.openRun();
+          const token = await this.token;
+          if (this.match !== match) return;
+          if (!token) {
+            this.message.textContent =
+              "Nie udało się połączyć z rankingiem. Ponów próbę bez wychodzenia z wyniku.";
+            this.retry.hidden = false;
+            return;
+          }
+        }
+        if (this.match !== match) return;
         this.message.textContent = this.local
           ? "Wchodzisz do lokalnego TOP 10!"
           : "Wchodzisz do TOP 10! Nick i wynik będą widoczne na stronie.";
@@ -146,9 +162,10 @@ class RangeBoard {
       const messages = {
         outside_top: "Ranking się zmienił. Ten wynik jest już poza TOP 10.",
         nick_taken: "Ten nick ma już taki sam lub lepszy wynik. Wpisz inny nick.",
-        expired: "Ta gra została już zapisana lub sesja wygasła.",
+        expired: "Ten turniej został już zapisany lub upłynęła godzina od jego rozpoczęcia.",
         nickname: "Popraw nick zgodnie z opisem.",
-        too_fast: "Spróbuj zapisać wynik za chwilę.",
+        too_fast: `Ponów zapis za ${data.seconds ?? 18} s. Twój wynik pozostaje na ekranie.`,
+        unavailable: "Serwer nie mógł zapisać wyniku. Ponów próbę bez zamykania gry.",
       };
       this.form.hidden = Boolean(data.saved) || ["expired", "outside_top"].includes(data.error);
       this.message.textContent = data.saved
