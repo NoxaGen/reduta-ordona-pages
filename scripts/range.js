@@ -2,9 +2,9 @@ const RangeView = (() => {
   const { height, radius, trajectory, camera, ease, clamp } = ArcheryRound;
   const tau = Math.PI * 2;
   const bows = new Map(
-    ArcheryRound.stages.map((stage) => {
+    [...ArcheryRound.stages, ArcheryRound.bonus].map((stage) => {
       const image = new Image();
-      image.src = "images/klub/luk-olimpijski-28-lbs.svg" + "#" + stage.color;
+      image.src = "images/klub/luk-olimpijski-28-lbs.svg?v=2#" + stage.color;
       return [stage.color, image];
     }),
   );
@@ -106,7 +106,7 @@ const RangeView = (() => {
     c.fillRect(-0.28, 1.39, 0.56, 0.31);
     c.fillStyle = "#ffc92d";
     c.fillRect(-0.27, 1.4, 0.54, 0.27);
-    c.font = "900 .176px Arial";
+    c.font = distance >= 100 ? "900 .145px Arial" : "900 .176px Arial";
     c.fillStyle = "#10152b";
     c.fillText(distance + " m", 0, 1.55);
     return layer;
@@ -143,19 +143,108 @@ const RangeView = (() => {
     c.restore();
   }
 
+  function glow(c, x, y, r, color) {
+    const light = c.createRadialGradient(x, y, 0, x, y, r);
+    light.addColorStop(0, color);
+    light.addColorStop(1, "#ff751400");
+    circle(c, x, y, r, light);
+  }
+
+  function torch(c, post, t) {
+    c.save();
+    c.translate(post.x, post.y);
+    c.scale(post.scale, post.scale);
+    const flicker = 0.02 * Math.sin(t * 13) + 0.012 * Math.sin(t * 27);
+    c.save();
+    c.scale(1, 0.22);
+    glow(c, 0, 0, 1.1 + flicker, "#ff823e6b");
+    c.restore();
+    line(c, "#150f23", 0.052, 0, 0.03, 0, -1.23);
+    line(c, "#934631", 0.012, -0.013, 0, -0.013, -1.23);
+    c.translate(0, -1.24);
+    glow(c, 0, -0.16, 0.83 + flicker, "#ff5417c9");
+    glow(c, 0, -0.16, 0.36 + flicker, "#ffad17db");
+    shape(c, "#25172a", -0.108, -0.02, 0.108, -0.02, 0.038, 0.16, -0.038, 0.16);
+    for (const y of [0, 0.061, 0.116]) {
+      const w = 0.12 - y * 0.46;
+      line(c, "#bd5e32", 0.018, -w, y, w, y);
+    }
+    for (let i = 0; i < 8; i++) {
+      const p = (t * 0.77 + i * 0.37) % 1;
+      circle(
+        c,
+        0.072 * Math.sin(i * 12 + p * 5) + 0.1 * p,
+        -0.22 - 0.55 * p,
+        0.016 * (1 - p),
+        i % 2 ? "#ffd54b" : "#ff8b38",
+      );
+    }
+    for (const [k, col] of [
+      [1, "#ff5416"],
+      [0.78, "#ffae00"],
+      [0.47, "#fff8b6"],
+    ]) {
+      c.save();
+      c.scale(k, k);
+      const bend = 0.065 * Math.sin(t * 8 + k) + 0.03;
+      c.beginPath();
+      c.moveTo(-0.09, 0);
+      c.bezierCurveTo(-0.19, -0.11, -0.06, -0.17, -0.09, -0.29 + flicker);
+      c.lineTo(-0.054, -0.215);
+      c.bezierCurveTo(0.019, -0.28, -0.091, -0.36, bend, -0.53 + flicker * 2);
+      c.bezierCurveTo(bend - 0.04, -0.35, 0.143, -0.27, 0.065, -0.14);
+      c.lineTo(0.12, -0.22);
+      c.quadraticCurveTo(0.15, -0.09, 0.09, 0);
+      c.fillStyle = col;
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function meteors(c, x, y, r, t) {
+    c.save();
+    c.translate(x, y);
+    c.scale(r, r);
+    for (const [i, start, alt, offset] of [
+      [0, 2, -17, 0.34],
+      [1, 14, -19, 1.76],
+      [2, -9, -18, 3.8],
+      [3, 25, -20, 2.1],
+      [4, 6, -14, 5.7],
+    ]) {
+      const lap = t + offset;
+      const p = (lap % 6.6) / 1.31;
+      if (p > 1) continue;
+      c.save();
+      c.globalAlpha = clamp(Math.min(p * 6, (1 - p) * 4));
+      c.translate(start + Math.sin(Math.floor(lap / 6.6) * 11 + i) * 4 - 13 * p, alt + 9 * p);
+      c.rotate(-0.606);
+      const trail = c.createLinearGradient(0, 0, 6, 0);
+      trail.addColorStop(0, "#fffbd9");
+      trail.addColorStop(0.24, "#ffcc7bb0");
+      trail.addColorStop(1, "#ff7b8500");
+      shape(c, trail, 0, -0.102, 6, 0, 0, 0.102);
+      glow(c, 0, 0, 0.63, "#ffcd72cf");
+      circle(c, 0, 0, 0.127, "#ffffed");
+      c.restore();
+    }
+    c.restore();
+  }
+
   function surroundings(c, project, t, stage) {
     const { distance } = stage;
     if (stage.venue === "Plener") {
       for (const side of [-1, 1]) {
-        const post = project(side * 1.28, 0.2, distance * 1.12);
-        flag(c, post, t + side);
+        if (stage.night) torch(c, project(side * 1.17, 1.31, distance * 0.37), t + side + 2);
+        else flag(c, project(side * 1.28, 0.2, distance * 1.12), t + side);
         const points = [
           [side * 0.86, 1.31, distance * 1.26],
           [side * 0.883, 1.31, distance * 1.26],
           [side * 0.883, 1.31, distance * 0.06],
           [side * 0.86, 1.31, distance * 0.06],
         ].map((p) => project(...p));
-        shape(c, "#fff8ddbc", ...points.flatMap((p) => [p.x, p.y]));
+        shape(c, stage.night ? "#c2bbde73" : "#fff8ddbc", ...points.flatMap((p) => [p.x, p.y]));
         for (let z = distance; z >= distance * 0.12; z -= 10) {
           const a = project(side * 0.965, 1.31, z);
           line(c, "#fff7daae", a.scale * 0.01, a.x, a.y, a.x + 0.045 * side * a.scale, a.y);
@@ -341,7 +430,8 @@ const RangeView = (() => {
       const w = this.skyWidth * r,
         h = this.skyHeight * r;
       c.drawImage(this.landscape, target.x - w / 2, target.y - h / 2, w, h);
-      if (this.stage.venue === "Plener")
+      if (this.stage.night) meteors(c, target.x, target.y, r, time);
+      else if (this.stage.venue === "Plener")
         birds(c, target.x + r * (3.25 + Math.sin(time * 0.19) * 1.6), target.y - 5.32 * r, r * 2.7, time);
       surroundings(c, project, time, this.stage);
       c.drawImage(
@@ -359,36 +449,33 @@ const RangeView = (() => {
       return { project, point, u };
     }
 
-    lens(r, direction, shots, time, zoom, aim) {
-      const { c, x, y } = this;
+    binoculars(shots, time, zoom) {
+      const { c, x, base } = this;
       const h = this.canvas.clientHeight;
-      const compact = x * 2 < h * 1.25;
-      const radius = Math.min(compact ? 0.191 * h : 0.211 * h, 0.77 * x);
-      const cx = compact ? x : x * 1.48;
-      const cy = compact ? Math.max(y, 0.432 * h) : y * 0.95;
+      const cy = h * 0.437;
+      const r = Math.min(h * 0.244, x * 0.59),
+        offset = 0.51 * r;
+      const edge = Math.acos(offset / r);
       c.save();
-      circle(c, cx, cy, radius + 6, "#0a1422", "#fff9", 1.3);
+      c.fillStyle = "#030912e8";
+      c.fillRect(0, 0, x * 2, h);
       c.beginPath();
-      c.arc(cx, cy, radius, 0, tau);
+      c.arc(x - offset, cy, r, edge, tau - edge);
+      c.arc(x + offset, cy, r, Math.PI + edge, 3 * Math.PI - edge);
+      c.closePath();
+      c.lineWidth = 7;
+      c.strokeStyle = "#131f33";
+      c.stroke();
+      c.lineWidth = 1.5;
+      c.strokeStyle = "#93a6c5";
+      c.stroke();
       c.clip();
-      this.world(cx, cy, r * zoom, direction, shots, time);
-      const shadow = c.createRadialGradient(cx, cy, radius * 0.65, cx, cy, radius);
-      shadow.addColorStop(0, "#10253100");
-      shadow.addColorStop(1, "#040e21cd");
-      circle(c, cx, cy, radius, shadow);
-      c.translate(cx, cy);
-      for (let i = 0; i < 60; i++) {
-        line(c, "#fff9", i % 5 === 0 ? 2 : 1, 0, radius - 3, 0, radius - (i % 5 === 0 ? 12 : 7));
-        c.rotate(tau / 60);
-      }
-      if (aim) reticle(c, 0, 0, Math.max(98, Math.min(radius * 0.89, r * zoom)), aim);
-      else {
-        for (let i = 0; i < 4; i++) {
-          line(c, "#0a1929af", 1, 0, radius, 0, 8);
-          c.rotate(tau / 4);
-        }
-        circle(c, 0, 0, 3, "#f30f31", "#fff", 1);
-      }
+      this.world(x, cy, base * zoom, { x: 0, y: 0 }, shots, time);
+      const shading = c.createRadialGradient(x, cy, 0.65 * r, x, cy, 1.52 * r);
+      shading.addColorStop(0, "#10253100");
+      shading.addColorStop(1, "#040e21de");
+      c.fillStyle = shading;
+      c.fillRect(0, 0, x * 2, h);
       c.restore();
     }
 
@@ -399,6 +486,10 @@ const RangeView = (() => {
       const flying = state === "flight";
       const landedNow = state === "impact" || state === "done";
       const time = reduced ? 0 : now / 1000;
+      if (magnification && this.stage.scope && state === "ready") {
+        this.binoculars(shots, time, magnification);
+        return null;
+      }
       const view = aiming ? round.aim(now, reduced) : lock;
       const phase = flying ? clamp((now - released) / (landed - released)) : 0;
       const impact = landedNow ? (now - landed) / 1000 : 0;
@@ -445,9 +536,6 @@ const RangeView = (() => {
         c.globalAlpha = 1;
       }
       if (aiming) reticle(c, x, y, Math.max(96, r), view);
-      if (magnification && this.stage.scope && !flying && !landedNow) {
-        this.lens(r, direction, shots, time, magnification, aiming ? view : null);
-      }
       return aiming ? view : null;
     }
   }

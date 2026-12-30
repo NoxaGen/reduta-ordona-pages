@@ -1,12 +1,12 @@
 (() => {
-  const { Round, Match, stages, count, limit } = ArcheryRound;
+  const { Round, Match, stages, bonus, count, limit } = ArcheryRound;
   const dialog = document.querySelector("#strzelnica");
   const play = document.querySelector(".play-range");
   const $ = (s) => dialog.querySelector(s);
   const scene = $(".game-scene");
   const pad = $(".game-pad");
   const hold = $(".hold");
-  const sound = $(".sound");
+  const audio = new RangeAudio($(".sound"));
   const retry = $(".retry");
   const result = $(".stage-result");
   const board = new RangeBoard(dialog);
@@ -22,7 +22,7 @@
   const touch = matchMedia("(pointer: coarse)");
   const arrows = new Set();
   const bestKey = "reduta:four-ranges:best";
-  let view, round, pointer, request, audio;
+  let view, round, pointer, request;
   let previous = 0;
   let keyboard = false;
   let best = 0;
@@ -30,34 +30,6 @@
   const message = (el, text) => {
     if (el.textContent !== text) el.textContent = text;
   };
-  const enabled = () => sound.getAttribute("aria-pressed") === "true";
-
-  function unlockAudio() {
-    if (!enabled()) return;
-    try {
-      audio ??= new AudioContext();
-      if (audio.state === "suspended") audio.resume();
-    } catch {
-      sound.hidden = true;
-    }
-  }
-
-  function effect(impact) {
-    if (!enabled() || !audio) return;
-    const t = audio.currentTime;
-    const source = audio.createOscillator();
-    const gain = audio.createGain();
-    source.type = impact ? "triangle" : "sine";
-    source.frequency.setValueAtTime(impact ? 155 : 430, t);
-    source.frequency.exponentialRampToValueAtTime(impact ? 41 : 72, t + 0.12);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(impact ? 0.36 : 0.15, t + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-    source.connect(gain).connect(audio.destination);
-    source.start(t);
-    source.stop(t + 0.26);
-  }
-
   const bands = [
     ["miss", "Poza tarczą"],
     ["white", "Białe pole"],
@@ -91,7 +63,13 @@
     const total = final ? match.total : round.total;
     const max = final ? limit : count * 10;
     const next = stages[match.rounds.length];
-    const label = practice ? "Trening" : final ? "Wynik zawodów" : "Etap " + match.rounds.length + " / 4";
+    const label = round.stage.night
+      ? bonus.name
+      : practice
+        ? "Trening"
+        : final
+          ? "Wynik zawodów"
+          : "Etap " + match.rounds.length + " / 4";
     result.classList.toggle("tournament-end", final);
     message($(".result-label"), final ? label : label + " · " + round.stage.distance + " m");
     message($(".final-score"), String(total));
@@ -105,6 +83,15 @@
     $(".return-match").hidden = !practice;
     $(".return-site").hidden = practice;
     $(".personal-best").hidden = practice;
+    const perfect = final && match.perfect;
+    $(".perfect-run").hidden = !perfect;
+    $(".podium-board").hidden = !final;
+    message($(".return-match"), match.complete ? "Wróć do wyniku" : "Wróć do zawodów");
+    if (perfect) {
+      message(status, "Gratulacje! Masz 240 na 240 punktów. Odblokowujesz ukryty poziom. Noc meteorów.");
+      const preview = new RangeView.View($(".perfect-run canvas"), bonus, 760, 240);
+      preview.world(558, 115, preview.base * 1.52, { x: 0, y: 0 }, [], 0);
+    }
     if (final) {
       const record = total > best;
       if (record) {
@@ -126,7 +113,7 @@
           return item;
         }),
       );
-      board.show(match);
+      if (board.match !== match) board.show(match);
     } else {
       RangeView.summary($(".summary-disc canvas"), round.shots);
       if (!practice) {
@@ -136,7 +123,7 @@
     }
     result.hidden = false;
     result.scrollTop = 0;
-    (retry.hidden ? $(".advance") : retry).focus({ preventScroll: true });
+    (perfect ? $(".unlock-night") : retry.hidden ? $(".advance") : retry).focus({ preventScroll: true });
   }
 
   function zoomTo(value) {
@@ -147,19 +134,21 @@
   }
 
   function readyHint() {
-    hint.textContent =
-      round.stage.scope && !magnify
-        ? "Włącz lornetkę, żeby przybliżyć tarczę."
+    hint.textContent = magnify
+      ? "Oglądasz tarczę. Naciąg schowa lornetkę."
+      : round.stage.scope
+        ? "Obejrzyj tarczę przez lornetkę między strzałami."
         : touch.matches
           ? "Przesuwaj palcem. Puść, żeby strzelić."
           : "Przesuń mysz i puść lub użyj spacji i strzałek.";
   }
 
   function scope(on) {
+    if (on && (round.state !== "ready" || !round.stage.scope || !picker.hidden)) return;
     magnify = on;
     $(".scope-toggle").setAttribute("aria-pressed", String(on));
     $(".scope-zoom").hidden = !on;
-    $(".scope-toggle span").textContent = on ? "Wyłącz" : "Lornetka";
+    $(".scope-toggle span").textContent = on ? "Odłóż" : "Lornetka";
     if (round.state === "ready") {
       readyHint();
       hold.focus({ preventScroll: true });
@@ -168,10 +157,16 @@
 
   function pickCourse(open) {
     if (open && round.state !== "ready") return;
-    if (open && !$(".course-list").childElementCount) {
-      for (const stage of stages) {
+    if (open && magnify) scope(false);
+    const list = $(".course-list");
+    const courses = best === limit ? [...stages, bonus] : stages;
+    if (open && list.childElementCount !== courses.length) {
+      list.replaceChildren();
+      list.classList.toggle("unlocked", best === limit);
+      for (const stage of courses) {
         const button = document.createElement("button");
         button.type = "button";
+        if (stage.night) button.className = "night-course";
         const canvas = document.createElement("canvas");
         canvas.setAttribute("aria-hidden", "true");
         const view = new RangeView.View(canvas, stage, 340, 224);
@@ -179,12 +174,13 @@
         const title = document.createElement("strong");
         title.textContent = stage.distance + " m";
         const desc = document.createElement("span");
-        desc.textContent = stage.venue + " · " + stage.weight + " lbs";
+        desc.textContent = (stage.night ? "Noc" : stage.venue) + " · " + stage.weight + " lbs";
         button.append(canvas, title, desc);
         button.addEventListener("click", () => startRound(new Round(stage)));
-        $(".course-list").append(button);
+        list.append(button);
       }
     }
+    message($(".resume span"), match.complete ? "Wróć do wyniku" : "Wróć do zawodów");
     pad.inert = open;
     picker.hidden = !open;
     course.setAttribute("aria-expanded", String(open));
@@ -196,13 +192,13 @@
   }
 
   function showTools() {
-    $(".scope-tools").hidden =
-      !picker.hidden || !round.stage.scope || !["ready", "aim"].includes(round.state);
+    $(".scope-tools").hidden = !picker.hidden || !round.stage.scope || round.state !== "ready";
     course.disabled = round.state !== "ready";
   }
 
   function updateHud() {
     const { state, hit } = round;
+    if (magnify && state !== "ready") scope(false);
     dialog.dataset.state = state;
     showTools();
     pad.hidden = state === "done";
@@ -214,13 +210,14 @@
       readyHint();
       if (keyboard) hold.focus({ preventScroll: true });
     } else if (state === "aim") {
+      audio.play("draw");
       hint.textContent = "Puść, gdy celownik się zwęzi.";
     } else if (state === "flight") {
       call.textContent = "";
       hint.textContent = "Strzała w locie";
     } else if (state === "impact") {
       scores();
-      effect(true);
+      audio.play(hit.points === 10 ? "center" : hit.points ? "hit" : "miss");
       call.textContent = hit.points ? "+" + hit.points + " pkt" : "Pudło";
       hint.textContent =
         round.lock.draw < 0.88
@@ -302,17 +299,20 @@
     const { distance, weight, venue } = round.stage;
     message($(".target-distance"), distance + " m");
     message($(".bow-weight"), weight + " lbs");
-    message($(".score-title"), practice ? "Trening" : "Łącznie");
+    const mode = round.stage.night ? "Bonus" : "Trening";
+    message($(".score-title"), practice ? mode : "Łącznie");
     message($(".score-limit"), " / " + (practice ? count * 10 : limit) + " pkt");
-    message(
-      $(".course-menu small"),
-      practice ? "Trening" : "Etap " + match.rounds.length + " / " + stages.length,
-    );
-    message($(".course-menu b"), venue);
-    message(status, (practice ? "Trening" : "Zawody") + ". " + distance + " m. Łuk " + weight + " lbs.");
+    message($(".course-menu small"), practice ? mode : "Etap " + match.rounds.length + " / " + stages.length);
+    message($(".course-menu b"), round.stage.night ? "Noc" : venue);
+    message(status, (practice ? mode : "Zawody") + ". " + distance + " m. Łuk " + weight + " lbs.");
     keyboard = false;
     arrows.clear();
     previous = 0;
+    if (round.state === "done") {
+      scores();
+      updateHud();
+      return;
+    }
     if (view) view.resize(round.stage);
     else view = new RangeView.View(scene, round.stage);
     updateHud();
@@ -341,6 +341,7 @@
     pointer = null;
     if (id !== undefined && pad.hasPointerCapture(id)) pad.releasePointerCapture(id);
     if (round?.state === "aim") {
+      audio.stop();
       round.cancel();
       updateHud();
     }
@@ -352,7 +353,6 @@
     if (opening) open();
     if (!round.begin(performance.now())) return;
     keyboard = false;
-    unlockAudio();
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, opening };
     pad.setPointerCapture(pointer.id);
     updateHud();
@@ -371,7 +371,7 @@
     arrows.clear();
     if (round.shoot(performance.now(), reduced.matches)) {
       updateHud();
-      effect(false);
+      audio.play("release");
     }
   }
 
@@ -384,14 +384,8 @@
       }
       return;
     }
-    if (
-      round.stage.scope &&
-      ["ready", "aim"].includes(round.state) &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
-    ) {
-      if (event.code === "KeyB" && !event.repeat) {
+    if (round.stage.scope && round.state === "ready" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if ((event.code === "KeyB" && !event.repeat) || (magnify && event.key === "Escape")) {
         event.preventDefault();
         scope(!magnify);
         return;
@@ -414,7 +408,6 @@
       event.preventDefault();
       if (event.repeat || !round.begin(performance.now())) return;
       keyboard = true;
-      unlockAudio();
       updateHud();
     } else if (
       round.state === "aim" &&
@@ -465,14 +458,20 @@
   });
   window.addEventListener("blur", cancel);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) cancel();
+    if (document.hidden) {
+      cancel();
+      audio.stop();
+    }
   });
   window.addEventListener("resize", resize);
   reduced.addEventListener("change", resize);
-  sound.addEventListener("click", () => {
-    sound.setAttribute("aria-pressed", String(!enabled()));
-    unlockAudio();
-    effect(false);
+  for (const target of [play, dialog]) {
+    for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
+      target.addEventListener(type, () => audio.unlock(), { capture: true, passive: true });
+    }
+  }
+  $(".unlock-night").addEventListener("click", () => {
+    if (match.perfect) startRound(new Round(bonus));
   });
   retry.addEventListener("click", () => (practice ? startRound(new Round(round.stage)) : reset()));
   course.addEventListener("click", () => pickCourse(picker.hidden));
@@ -499,6 +498,7 @@
   }
   dialog.addEventListener("close", () => {
     cancel();
+    audio.stop();
     cancelAnimationFrame(request);
     view = null;
     scene.width = scene.height = 1;

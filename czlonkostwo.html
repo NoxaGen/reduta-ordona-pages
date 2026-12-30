@@ -34,12 +34,13 @@
     <link rel="stylesheet" href="styles/membership.css" />
     <script src="scripts/site.js" defer></script>
     <script src="scripts/archer.js" defer></script>
-    <link rel="stylesheet" href="styles/game.css" />
-    <script src="scripts/round.js" defer></script>
-    <script src="scripts/landscape.js" defer></script>
-    <script src="scripts/range.js" defer></script>
+    <link rel="stylesheet" href="styles/game.css?v=2" />
+    <script src="scripts/round.js?v=2" defer></script>
+    <script src="scripts/landscape.js?v=2" defer></script>
+    <script src="scripts/range.js?v=2" defer></script>
     <script src="scripts/leaderboard.js" defer></script>
-    <script src="scripts/game.js" defer></script>
+    <script src="scripts/range-audio.js?v=2" defer></script>
+    <script src="scripts/game.js?v=2" defer></script>
     <link rel="stylesheet" href="styles/viewer.css" />
     <script src="scripts/viewer.js" defer></script>
   </head>
@@ -727,8 +728,9 @@
         </div>
         <p class="sr-only" id="range-help">
           Przytrzymaj ekran, przycisk myszy lub spację. Celuj ruchem myszy, palca lub strzałkami. Puść po
-          pełnym naciągnięciu łuku. Masz po sześć strzał na każdym z czterech torów. Na ostatnim torze włącz
-          lornetkę klawiszem B i reguluj powiększenie klawiszami plus i minus. Escape anuluje naciąg lub
+          pełnym naciągnięciu łuku. Masz po sześć strzał na każdym z czterech torów. Na dalekich torach możesz
+          obejrzeć tarczę między strzałami. Klawisz B podnosi i odkłada lornetkę, plus i minus regulują
+          powiększenie. Naciąg automatycznie odkłada lornetkę. Escape odkłada lornetkę, anuluje naciąg lub
           zamyka grę.
         </p>
         <p class="sr-only" role="status" aria-atomic="true"></p>
@@ -751,7 +753,7 @@
               stroke-linejoin="round"
             >
               <path d="M20 12H4m7 7-7-7 7-7" /></svg
-            >Wróć do zawodów
+            ><span>Wróć do zawodów</span>
           </button>
         </section>
       </div>
@@ -761,7 +763,7 @@
           class="scope-toggle"
           aria-pressed="false"
           aria-label="Lornetka"
-          title="Lornetka (B)"
+          title="Obejrzyj tarczę między strzałami (B)"
         >
           <svg
             class="icon"
@@ -786,6 +788,27 @@
       </div>
       <div class="range-result stage-result" hidden>
         <div class="result-panel">
+          <section class="perfect-run" hidden aria-labelledby="perfect-title">
+            <canvas aria-hidden="true"></canvas>
+            <p class="secret-title">Ukryty poziom odblokowany</p>
+            <h3 id="perfect-title" class="display">Gratulacje!</h3>
+            <p>Masz komplet <strong>240/240 punktów</strong>.<br />Przed Tobą 6 strzał poza rankingiem.</p>
+            <button class="button unlock-night" type="button">
+              Noc meteorów · 120 m
+              <svg
+                class="icon icon-arrow"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12h17m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          </section>
           <div class="summary-disc">
             <canvas
               width="600"
@@ -923,7 +946,7 @@
             type="button"
             class="sound"
             aria-label="Dźwięki gry"
-            aria-pressed="false"
+            aria-pressed="true"
             title="Dźwięki gry"
           >
             <svg

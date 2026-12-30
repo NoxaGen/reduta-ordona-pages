@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="700" height="1350" viewBox="-100 -150 700 1350">
- <style>#blue:target ~ .riser { fill:url(#blue-finish); stroke:#16213b; }
+ <style>#violet:target ~ .riser { fill:url(#violet-finish); stroke:#331d51; }
+#blue:target ~ .riser { fill:url(#blue-finish); stroke:#16213b; }
 #gold:target ~ .riser { fill:url(#gold-finish); stroke:#16213b; }
 #mint:target ~ .riser { fill:url(#mint-finish); stroke:#16213b; }</style>
- <g id="blue"/><g id="mint"/><g id="gold"/>
+ <g id="blue"/><g id="mint"/><g id="violet"/><g id="gold"/>
  <defs>
+  <linearGradient id="violet-finish"><stop stop-color="#241745"/><stop offset=".18" stop-color="#582395"/><stop offset=".52" stop-color="#8345ff"/><stop offset=".82" stop-color="#ce76ff"/><stop offset=".97" stop-color="#ffbf9b"/><stop offset="1" stop-color="#fff0b5"/></linearGradient>
   <linearGradient id="blue-finish"><stop offset="0" stop-color="#062562"/><stop offset="0.18" stop-color="#0840a2"/><stop offset="0.52" stop-color="#127bf5"/><stop offset="0.82" stop-color="#34bcff"/><stop offset="0.97" stop-color="#80eaff"/><stop offset="1" stop-color="#f1fdff"/></linearGradient>
   <linearGradient id="gold-finish"><stop offset="0" stop-color="#673005"/><stop offset="0.18" stop-color="#b55207"/><stop offset="0.52" stop-color="#ee900b"/><stop offset="0.82" stop-color="#ffca23"/><stop offset="0.97" stop-color="#ffeb86"/><stop offset="1" stop-color="#fff8e6"/></linearGradient>
   <linearGradient id="mint-finish"><stop offset="0" stop-color="#053f46"/><stop offset="0.18" stop-color="#087268"/><stop offset="0.52" stop-color="#03ab9c"/><stop offset="0.82" stop-color="#32e0bb"/><stop offset="0.97" stop-color="#98ffda"/><stop offset="1" stop-color="#f4ffff"/></linearGradient>

@@ -1156,8 +1156,7 @@ html:has(.shoot[open]) {
 
 @media (min-aspect-ratio: 5/4) {
   .scope-tools {
-    inset: calc(64% + 9px) auto auto 74%;
-    transform: translateX(-50%);
+    inset: calc(var(--top) + clamp(58px, 11vh, 105px)) var(--right) auto auto;
     display: flex;
     align-items: center;
     width: max-content;
@@ -1165,8 +1164,7 @@ html:has(.shoot[open]) {
 }
 @media (min-aspect-ratio: 5/4) and (max-width: 640px) {
   .scope-tools {
-    left: 72%;
-    top: calc(64% + 6px);
+    top: calc(var(--top) + 52px);
   }
   .scope-toggle span {
     display: none;
@@ -1189,5 +1187,104 @@ html:has(.shoot[open]) {
   }
   .game-specs > div {
     padding-inline: 7px;
+  }
+}
+
+.perfect-run {
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #ffc85d91;
+  padding: clamp(18px, 2.4vw, 32px);
+  background: #160e29;
+  overflow: hidden;
+}
+.perfect-run canvas,
+.perfect-run::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.perfect-run::before {
+  content: "";
+  background: linear-gradient(90deg, #0d0a21 8%, #0d0a21df 32%, transparent 69%);
+  z-index: 0;
+}
+.perfect-run > :not(canvas) {
+  position: relative;
+}
+.perfect-run .display {
+  color: #ffda6f;
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  margin-bottom: 8px;
+}
+.perfect-run p {
+  font-size: 0.94rem;
+  color: #fff;
+  line-height: 1.55;
+}
+.perfect-run .secret-title {
+  font-size: 0.71rem;
+  letter-spacing: 0.15em;
+  font-weight: 850;
+  color: #f8ccff;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.perfect-run .button {
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 9px 22px;
+  font-size: 0.82rem;
+}
+.course-list .night-course {
+  border-color: #efb962;
+  background: #231535;
+}
+.night-course strong {
+  color: #ffda6f;
+}
+@media (min-width: 736px), (min-width: 560px) and (max-height: 600px) {
+  .course-list.unlocked {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 735px) and (min-height: 601px), (max-width: 559px) {
+  .course-list.unlocked {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .night-course {
+    grid-column: 1/-1;
+  }
+  .course-list .night-course canvas {
+    width: 47%;
+    float: left;
+    margin: 0 10% -10px 0;
+  }
+  .course-list .night-course strong {
+    margin-top: 5%;
+  }
+}
+@media (max-width: 735px) {
+  .perfect-run {
+    text-align: center;
+    padding: 118px 10px 18px;
+  }
+  .perfect-run canvas {
+    height: 170px;
+    object-position: 88% 50%;
+  }
+  .perfect-run::before {
+    background: linear-gradient(transparent 65px, #160e29 155px);
+  }
+  .perfect-run p {
+    font-size: 0.84rem;
+  }
+  .perfect-run .button {
+    padding-inline: 13px;
+    font-size: 0.73rem;
   }
 }

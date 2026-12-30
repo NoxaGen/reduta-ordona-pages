@@ -1,19 +1,29 @@
 const ArcheryRound = (() => {
   const count = 6;
   const stages = [
-    { distance: 15, weight: 18, scale: 1, color: "red", venue: "Hala", name: "Rozgrzewka" },
-    { distance: 30, weight: 28, scale: 0.65, color: "blue", venue: "Hala", name: "Precyzja" },
-    { distance: 60, weight: 42, scale: 0.36, color: "gold", venue: "Plener", name: "Długi tor" },
+    { distance: 15, weight: 18, scale: 0.76, color: "red", venue: "Hala", name: "Rozgrzewka" },
+    { distance: 30, weight: 28, scale: 0.48, color: "blue", venue: "Hala", name: "Precyzja" },
+    { distance: 60, weight: 42, scale: 0.33, color: "gold", venue: "Plener", name: "Długi tor" },
     {
       distance: 90,
       weight: 48,
-      scale: 0.18,
+      scale: 0.17,
       color: "mint",
       venue: "Plener",
       name: "Sokole oko",
       scope: true,
     },
   ];
+  const bonus = {
+    distance: 120,
+    weight: 54,
+    scale: 0.135,
+    color: "violet",
+    venue: "Plener",
+    name: "Noc meteorów",
+    scope: true,
+    night: true,
+  };
   const limit = count * stages.length * 10;
   const radius = 0.5;
   const height = 0.18;
@@ -27,12 +37,15 @@ const ArcheryRound = (() => {
 
   function sight(seconds, index, input, reduced, stage) {
     const load = (stage.weight - 18) / 30;
-    const draw = ease(seconds / (0.78 + load * 0.46));
-    const fatigue = ease((seconds - (3.85 - load * 1.41)) / (4.1 - load * 1.65));
+    const draw = ease(seconds / (0.85 + load * 0.42));
+    const steadyUntil = stage.night ? 1.98 : 3.34 - load * 1.04;
+    const fatigue = ease((seconds - steadyUntil) / (3.35 - load * 1.22));
     const spread = 1 - draw + fatigue;
     const angle = 2.45 + 2.4 * index + load * 4.1;
-    const drift = (0.033 + 0.16 * load + (0.23 + 0.25 * load) * spread) * (reduced ? 0.6 : 1);
-    const time = seconds * (1 + load * 0.26) * (reduced ? 0.65 : 1);
+    const sway = stage.night ? 0.295 : 0.071 + 0.145 * load;
+    const drift = (sway + (0.26 + 0.24 * load) * spread) * (reduced ? 0.6 : 1);
+    const time = seconds * (1.07 + load * 0.24) * (reduced ? 0.65 : 1);
+    const gust = stage.night ? 0.18 * Math.sin(time * 1.64 + index) * Math.sin(time * 3.1) : 0;
     const reach = ease(seconds / 0.55);
     return {
       draw,
@@ -40,11 +53,12 @@ const ArcheryRound = (() => {
       fatigue,
       x:
         input.x +
-        reach * (0.61 + load * 0.36) * Math.cos(angle) +
+        reach * (0.69 + load * 0.28) * Math.cos(angle) +
+        gust +
         drift * (Math.sin(time * 2.9 + index) + 0.3 * Math.sin(time * 6.1)),
       y:
         input.y +
-        reach * (0.24 + (0.4 + 0.21 * load) * Math.sin(angle)) +
+        reach * (0.29 + (0.43 + 0.18 * load) * Math.sin(angle)) +
         drift * (Math.cos(time * 3.4) + 0.26 * Math.sin(time * 4.7 + index)),
     };
   }
@@ -160,6 +174,9 @@ const ArcheryRound = (() => {
     get complete() {
       return this.rounds.length === stages.length && this.current.state === "done";
     }
+    get perfect() {
+      return this.complete && this.total === limit;
+    }
     advance() {
       if (this.current.state !== "done" || this.complete) return false;
       this.rounds.push(new Round(stages[this.rounds.length]));
@@ -170,5 +187,19 @@ const ArcheryRound = (() => {
     }
   }
 
-  return { count, height, radius, stages, limit, points, trajectory, camera, ease, clamp, Round, Match };
+  return {
+    count,
+    height,
+    radius,
+    stages,
+    bonus,
+    limit,
+    points,
+    trajectory,
+    camera,
+    ease,
+    clamp,
+    Round,
+    Match,
+  };
 })();
