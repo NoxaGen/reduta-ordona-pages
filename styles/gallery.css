@@ -136,6 +136,21 @@
 .media-tile:hover img {
   transform: scale(1.05);
 }
+#klub .media-tile:first-child img {
+  object-position: center top;
+}
+#klub .media-tile:nth-child(2) img,
+#klub .media-tile:nth-child(4) img,
+#klub .media-tile:nth-child(10) img,
+#klub .media-tile:nth-child(13) img {
+  object-position: center 18%;
+}
+@media (min-width: 801px) {
+  #klub .media-tile:nth-child(8),
+  #klub .media-tile:nth-child(14) {
+    grid-row: span 2;
+  }
+}
 .photos .media-tile:after {
   content: "↗";
   position: absolute;

@@ -256,8 +256,17 @@
   gap: clamp(20px, 4vw, 72px);
   margin: 40px 0;
 }
+#sekcja .plan-image img {
+  object-position: center 24%;
+}
 .ranges .photo-link {
-  aspect-ratio: 16/9;
+  aspect-ratio: 4/3;
+}
+.ranges .photo-link img {
+  object-position: center top;
+}
+.ranges article:last-child .photo-link img {
+  object-position: center 54%;
 }
 .ranges h3 {
   margin-top: 26px;

@@ -116,7 +116,7 @@
   gap: 7px;
 }
 .order .sizes {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-block: 24px;
 }
 .order label:not(.sr-only) {
@@ -311,7 +311,11 @@
     padding: 20px 16px;
   }
   .order .sizes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .order .sizes label span {
+    padding-inline: 1px;
+    font-size: 0.8rem;
   }
   .order .quantity {
     flex-wrap: wrap;
@@ -375,4 +379,13 @@
   .confirmation {
     grid-template-columns: 1fr;
   }
+}
+.receipt-code strong {
+  display: block;
+  color: var(--ink);
+  font:
+    800 clamp(1.05rem, 2vw, 1.42rem) / 1.8 Inter,
+    sans-serif;
+  letter-spacing: 0.04em;
+  user-select: all;
 }

@@ -128,7 +128,9 @@
     toggle(true);
   });
 
-  function confirmInquiry() {
+  function confirmInquiry({ code, message }) {
+    receipt.querySelector(".receipt-code strong").textContent = code;
+    receipt.querySelector(".receipt-status").textContent = message;
     const list = form.querySelector(".item-recap");
     const estimate = form.querySelector(".estimate");
     receipt.querySelector(".item-recap").replaceChildren(...list.cloneNode(true).childNodes);
@@ -198,7 +200,7 @@
         result.textContent = message.message || "Nie udało się przekazać zapytania.";
         fallback.hidden = response.status < 500;
       } else {
-        confirmInquiry();
+        confirmInquiry(message);
       }
     } catch {
       result.textContent =

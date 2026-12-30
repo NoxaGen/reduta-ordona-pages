@@ -301,8 +301,20 @@ html:has(.club-film[open], .activity-info[open]) {
 .activity:nth-child(3) img {
   object-position: 47% center;
 }
-.activity:nth-child(2) img {
-  object-position: 49% 35%;
+.activity[data-panel="oferta-hala"] img {
+  object-fit: contain;
+  object-position: center top;
+  transform: none;
+}
+.activity[data-panel="oferta-hala"] .activity-badges {
+  margin-left: 14%;
+}
+.activity[data-panel="oferta-hala"]:after {
+  background: linear-gradient(180deg, transparent 33%, #040c1c 68%);
+}
+.activity[data-panel="oferta-spotkania"] img,
+#oferta-spotkania .info-layout > img {
+  object-position: center 25%;
 }
 .activity:hover img {
   transform: scale(1.055);
@@ -362,6 +374,32 @@ html:has(.club-film[open], .activity-info[open]) {
   height: 100%;
   object-fit: cover;
   min-height: 0;
+}
+#oferta-hala {
+  width: min(1020px, 94vw);
+}
+#oferta-hala .info-layout > img {
+  height: auto;
+  object-fit: contain;
+  align-self: center;
+}
+@media (min-width: 768px) {
+  #oferta-hala .info-layout {
+    grid-template-columns: 50% 1fr;
+  }
+}
+@media (max-width: 767px) {
+  #oferta-hala .eyebrow {
+    position: absolute;
+    top: 24px;
+    left: 20px;
+    right: 68px;
+    font-size: 0.61rem;
+    letter-spacing: 0.1em;
+  }
+  #oferta-hala form {
+    height: 64px;
+  }
 }
 .info-layout > div {
   padding: 60px clamp(26px, 4vw, 54px) 42px;

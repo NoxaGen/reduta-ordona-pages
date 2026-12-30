@@ -30,14 +30,14 @@
     <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/site.css?v=3" />
-    <link rel="stylesheet" href="styles/home.css" />
+    <link rel="stylesheet" href="styles/home.css?v=4" />
     <script src="scripts/site.js" defer></script>
     <script src="scripts/snow.js" defer></script>
     <link rel="stylesheet" href="styles/viewer.css" />
     <script src="scripts/viewer.js" defer></script>
     <script src="scripts/home.js" defer></script>
-    <script src="scripts/jersey.js" defer></script>
-    <link rel="stylesheet" href="styles/jersey.css" />
+    <script src="scripts/jersey.js?v=4" defer></script>
+    <link rel="stylesheet" href="styles/jersey.css?v=4" />
     <script src="scripts/reviews.js" defer></script>
     <script type="application/ld+json">
       {
@@ -539,14 +539,14 @@
             ></a>
             <a class="activity" href="galeria.html" data-panel="oferta-spotkania">
               <img
-                src="images/klub/spotkania-przy-ognisku.webp"
+                src="images/klub/tort-na-spotkaniu-reduty-ordona.webp"
                 loading="lazy"
-                alt="Pieczenie pianek nad ogniskiem" />
+                alt="Tort z czekoladą, owocami i napisem Reduta Ordona" />
               <span class="activity-badges"><span class="activity-number" aria-hidden="true">05</span></span>
               <div>
                 <h3>Imprezy towarzyskie</h3>
                 <p>
-                  Po ostatniej serii odkładamy łuki. Przy ognisku zostaje czas na rozmowy i wspólne plany.
+                  Po ostatniej serii odkładamy łuki i kroimy tort. Przy stole jest miejsce dla całej ekipy.
                 </p>
                 <span class="text-link"
                   >Poza torem
@@ -816,16 +816,16 @@
             </form>
             <div class="info-layout">
               <img
-                src="images/klub/spotkania-przy-ognisku.webp"
-                alt="Pieczenie pianek nad ogniskiem"
+                src="images/klub/tort-na-spotkaniu-reduty-ordona.webp"
+                alt="Tort z czekoladą, owocami i napisem Reduta Ordona"
                 loading="lazy"
               />
               <div>
                 <p class="eyebrow">Spotkania w Reducie</p>
                 <h3 class="display" id="temat-spotkania">Imprezy towarzyskie</h3>
                 <p>
-                  Przy ognisku spotykają się zawodnicy, rodziny i przyjaciele klubu. Wracamy do najlepszych
-                  strzałów, oglądamy zdjęcia z zawodów i opowiadamy, skąd wzięła się nazwa Reduty.
+                  Przy torcie lub ognisku spotykają się zawodnicy, rodziny i przyjaciele klubu. Wracamy do
+                  najlepszych strzałów, oglądamy zdjęcia z zawodów i opowiadamy, skąd wzięła się nazwa Reduty.
                 </p>
                 <p>
                   Wśród pomysłów na kolejne spotkania są gry terenowe, biwaki i wyprawy w góry. Jeśli masz
@@ -1805,8 +1805,7 @@
                     ><label><input type="radio" name="size" value="M" required /><span>M</span></label
                     ><label><input type="radio" name="size" value="L" required /><span>L</span></label
                     ><label><input type="radio" name="size" value="XL" required /><span>XL</span></label
-                    ><label><input type="radio" name="size" value="XXL" required /><span>XXL</span></label
-                    ><label><input type="radio" name="size" value="XXXL" required /><span>XXXL</span></label>
+                    ><label><input type="radio" name="size" value="XXL" required /><span>XXL</span></label>
                   </fieldset>
                   <div class="quantity">
                     <label>Liczba sztuk</label>
@@ -1967,9 +1966,8 @@
                 </svg>
                 Dziękujemy!
               </h3>
-              <p>
-                Na podany adres e-mail wyślemy informację o dostępności koszulek, cenie i terminie odbioru.
-              </p>
+              <p class="receipt-code">Kod zapytania <strong></strong></p>
+              <p class="receipt-status" role="status"></p>
               <button type="button" class="text-link">
                 Nowe zapytanie
                 <svg

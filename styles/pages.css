@@ -76,14 +76,103 @@
 .copy p a:hover {
   color: #bd1029;
 }
-.coach .split {
-  align-items: center;
+@media (min-width: 861px) {
+  .coach .coach-portrait {
+    position: sticky;
+    top: calc(var(--bar) + 32px);
+    width: 122%;
+    max-width: min(840px, 105vh);
+    margin-top: clamp(20px, 4vw, 82px);
+  }
 }
-.coach img {
+.coach {
+  overflow: clip;
+}
+.coach-portrait {
+  --entry: 70%;
+  position: relative;
+  isolation: isolate;
+  margin: 0;
   width: 100%;
-  height: clamp(480px, 42vw, 670px);
-  object-fit: cover;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 35px), calc(100% - 35px) 100%, 0 100%);
+  max-width: 790px;
+  justify-self: center;
+}
+.coach .coach-portrait {
+  --entry: -70%;
+}
+.coach-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 1% 4% -1%;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 calc(10% - 1px),
+      #aec8ff1a calc(10% - 1px) 10%
+    ),
+    radial-gradient(ellipse, #1c3c63 0%, transparent 67%);
+  mask-image: radial-gradient(ellipse, #0008 24%, transparent 74%);
+}
+.coach-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask: var(--silhouette, none) center/100% 100% no-repeat;
+  mask: var(--silhouette, none) center/100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-portrait img,
+  .coach-portrait figcaption {
+    transition:
+      transform 0.9s cubic-bezier(0.16, 0.76, 0.25, 1),
+      opacity 0.55s;
+  }
+  .coach-portrait figcaption {
+    transition-delay: 0.15s;
+  }
+  .coach-portrait.awaiting-entry img,
+  .coach-portrait.awaiting-entry figcaption {
+    opacity: 0;
+    transform: translateX(var(--entry));
+    transition: none;
+  }
+}
+.coach-portrait figcaption {
+  position: absolute;
+  left: 4%;
+  bottom: 4%;
+  color: white;
+  padding: 6px clamp(13px, 1.3vw, 24px) 9px;
+  border-left: 4px solid var(--red);
+  background: linear-gradient(95deg, #071426f7 65%, #07142600);
+  font-size: clamp(0.78rem, 1vw, 0.96rem);
+}
+.coach-portrait strong {
+  font: 400 clamp(1.48rem, 2.1vw, 2.6rem) / 1.28 var(--display);
+  display: block;
+  text-transform: uppercase;
+  transform: skewX(-6deg);
+}
+@media (max-width: 860px) {
+  .coach-portrait {
+    width: 114%;
+    max-width: 620px;
+  }
+  .coach-portrait figcaption {
+    left: 8%;
+    bottom: 0;
+  }
+}
+@media (max-width: 420px) {
+  .coach-portrait figcaption {
+    left: 6.5%;
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+  .coach-portrait strong {
+    font-size: clamp(1rem, 5.25vw, 1.34rem);
+  }
 }
 .coach .copy {
   color: #c6d1de;
@@ -273,42 +362,7 @@ figcaption {
 .phone-cta + a {
   margin-top: 16px;
 }
-.coach-photo {
-  align-self: stretch;
-  position: relative;
-  isolation: isolate;
-  min-height: clamp(425px, 36vw, 610px);
-  clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
-  background: var(--red);
-}
-.coach-photo img,
-.coach-photo:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 37% 15%;
-  clip-path: polygon(10% 0, 100% 0, 100% 100%, 2% 100%);
-}
-.coach-photo:after {
-  content: "";
-  background: linear-gradient(0deg, #060d1cee, transparent 35%);
-  z-index: 1;
-}
-.coach-photo figcaption {
-  position: absolute;
-  bottom: 6%;
-  left: 10%;
-  color: white;
-  z-index: 2;
-}
-.coach-photo strong {
-  font: 400 clamp(1.5rem, 2.1vw, 2.6rem) / 1.35 var(--display);
-  display: block;
-  text-transform: uppercase;
-  transform: skewX(-6deg);
-}
+
 .desk-links {
   display: flex;
   align-items: center;
@@ -513,9 +567,7 @@ figcaption {
   .desk-copy .text-link {
     display: inline-flex;
   }
-  .coach-photo {
-    min-height: clamp(299px, 75vw, 481px);
-  }
+
   .desk-links {
     flex-direction: column;
     align-items: start;
@@ -554,10 +606,7 @@ figcaption {
   .split .display {
     font-size: clamp(2.7rem, 8vw, 4.2rem);
   }
-  .coach img {
-    height: clamp(340px, 78vw, 520px);
-    object-position: center 38%;
-  }
+
   .page-hero.team .cover {
     width: 100%;
   }
