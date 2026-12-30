@@ -6,6 +6,7 @@ const ArcheryRound = (() => {
     { distance: 60, weight: 42, scale: 0.33, color: "gold", venue: "Plener", name: "Długi tor" },
     {
       distance: 90,
+      movement: 0.95,
       weight: 48,
       scale: 0.17,
       color: "mint",
@@ -16,6 +17,7 @@ const ArcheryRound = (() => {
   ];
   const bonus = {
     distance: 120,
+    movement: 1.05,
     weight: 54,
     scale: 0.135,
     color: "violet",
@@ -43,9 +45,10 @@ const ArcheryRound = (() => {
     const spread = 1 - draw + fatigue;
     const angle = 2.45 + 2.4 * index + load * 4.1;
     const sway = stage.night ? 0.295 : 0.071 + 0.145 * load;
-    const drift = (sway + (0.26 + 0.24 * load) * spread) * (reduced ? 0.6 : 1);
+    const movement = stage.movement ?? 1;
+    const drift = movement * (sway + (0.26 + 0.24 * load) * spread) * (reduced ? 0.6 : 1);
     const time = seconds * (1.07 + load * 0.24) * (reduced ? 0.65 : 1);
-    const gust = stage.night ? 0.18 * Math.sin(time * 1.64 + index) * Math.sin(time * 3.1) : 0;
+    const gust = stage.night ? movement * 0.18 * Math.sin(time * 1.64 + index) * Math.sin(time * 3.1) : 0;
     const reach = ease(seconds / 0.55);
     return {
       draw,

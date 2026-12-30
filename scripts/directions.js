@@ -24,15 +24,9 @@ function setLabel(text, playing) {
 }
 
 function tick(now) {
-  elapsed = Math.max(0, now - started);
+  elapsed = Math.max(0, now - started) % (duration + 1800);
   draw(Math.min(1, elapsed / duration));
-  if (elapsed < duration) {
-    frame = requestAnimationFrame(tick);
-    return;
-  }
-  frame = null;
-  elapsed = 0;
-  setLabel("Pokaż ponownie", false);
+  frame = requestAnimationFrame(tick);
 }
 
 function play() {
@@ -50,27 +44,27 @@ function pause() {
 
 control.hidden = false;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let observer;
-if (!reduced.matches && "IntersectionObserver" in window) {
-  observer = new IntersectionObserver(
-    ([entry]) => {
-      if (entry.intersectionRatio < 0.4) return;
-      observer.disconnect();
-      if (!reduced.matches && frame === null) play();
-    },
-    { threshold: 0.4 },
-  );
+let visible = !("IntersectionObserver" in window);
+let enabled = !reduced.matches;
+
+function syncDrive() {
+  if (!enabled || !visible || document.hidden) pause();
+  else if (frame === null) play();
+}
+if (!visible) {
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncDrive();
+  });
   observer.observe(car.ownerSVGElement);
 }
-
 control.addEventListener("click", () => {
-  observer?.disconnect();
-  if (frame === null) play();
-  else pause();
+  enabled = frame === null;
+  syncDrive();
 });
 reduced.addEventListener("change", () => {
-  if (reduced.matches) pause();
+  enabled = !reduced.matches;
+  syncDrive();
 });
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) pause();
-});
+document.addEventListener("visibilitychange", syncDrive);
+syncDrive();

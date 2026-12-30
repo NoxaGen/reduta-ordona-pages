@@ -3,6 +3,15 @@ class RangeAudio {
     this.button = button;
     this.Context = window.AudioContext || window.webkitAudioContext;
     this.clips = new Map();
+    const device = window.navigator;
+    const ios =
+      /iPhone|iPad|iPod/.test(device?.userAgent) ||
+      (device?.platform === "MacIntel" && device.maxTouchPoints > 1);
+    if (ios && window.Audio) {
+      this.player = new window.Audio();
+      this.urls = new Map();
+      this.session = device.audioSession;
+    }
     this.key = "reduta:range:muted";
     button.hidden = !this.Context;
     this.enabled = Boolean(this.Context);
@@ -19,7 +28,7 @@ class RangeAudio {
       if (this.enabled) {
         this.unlock();
         this.play("release");
-      } else this.stop();
+      } else this.close();
     });
   }
 
@@ -47,7 +56,24 @@ class RangeAudio {
     }
   }
 
+  close() {
+    this.stop();
+    if (this.player) {
+      this.player.removeAttribute("src");
+      for (const url of this.urls.values()) URL.revokeObjectURL(url);
+      this.urls.clear();
+      if (this.previousType !== undefined) {
+        try {
+          this.session.type = this.previousType;
+        } catch {}
+        this.previousType = undefined;
+      }
+    }
+  }
+
   stop() {
+    this.pending = null;
+    this.player?.pause();
     if (!this.current) return;
     this.current.stop();
     this.current = null;
@@ -57,8 +83,59 @@ class RangeAudio {
     if (!this.context || !this.enabled || this.context.state === "closed") return;
     this.stop();
     if (!this.clips.has(name)) this.clips.set(name, this.render(name));
+    const buffer = this.clips.get(name);
+    if (this.player) {
+      // Reuse the media element activated by the first menu tap on iOS.
+      const ticket = (this.pending = {});
+      try {
+        if (this.session && this.previousType === undefined) {
+          this.previousType = this.session.type;
+          this.session.type = "playback";
+        }
+      } catch {}
+      try {
+        this.player.src = this.mediaUrl(name, buffer);
+        this.player.play()?.catch(() => {
+          if (this.pending === ticket && this.enabled) this.playBuffer(buffer);
+        });
+        return;
+      } catch {}
+    }
+    this.playBuffer(buffer);
+  }
+
+  mediaUrl(name, buffer) {
+    if (this.urls.has(name)) return this.urls.get(name);
+    const samples = buffer.getChannelData(0);
+    const pcm = new Int16Array(samples.length);
+    for (let i = 0; i < samples.length; i++) pcm[i] = Math.round(samples[i] * 32767);
+    const header = new DataView(new ArrayBuffer(44));
+    for (const [offset, label] of [
+      [0, "RIFF"],
+      [8, "WAVEfmt "],
+      [36, "data"],
+    ]) {
+      for (let i = 0; i < label.length; i++) header.setUint8(offset + i, label.charCodeAt(i));
+    }
+    const rate = this.context.sampleRate;
+    header.setUint32(4, 36 + pcm.byteLength, true);
+    header.setUint32(16, 16, true);
+    header.setUint16(20, 1, true);
+    header.setUint16(22, 1, true);
+    header.setUint32(24, rate, true);
+    header.setUint32(28, rate * 2, true);
+    header.setUint16(32, 2, true);
+    header.setUint16(34, 16, true);
+    header.setUint32(40, pcm.byteLength, true);
+    const url = URL.createObjectURL(new Blob([header, pcm], { type: "audio/wav" }));
+    this.urls.set(name, url);
+    return url;
+  }
+
+  playBuffer(buffer) {
+    if (!this.context || this.context.state === "closed") return;
     const source = this.context.createBufferSource();
-    source.buffer = this.clips.get(name);
+    source.buffer = buffer;
     source.connect(this.context.destination);
     source.onended = () => {
       if (this.current === source) this.current = null;

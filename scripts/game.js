@@ -2,6 +2,17 @@
   const { Round, Match, stages, bonus, count, limit } = ArcheryRound;
   const dialog = document.querySelector("#strzelnica");
   const play = document.querySelector(".play-range");
+  const launcher = document.querySelector(".sim-launcher");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) =>
+      launcher.classList.toggle("in-story", entry.isIntersecting),
+    ).observe(play);
+  }
+  launcher.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    open();
+  });
   const $ = (s) => dialog.querySelector(s);
   const scene = $(".game-scene");
   const pad = $(".game-pad");
@@ -10,6 +21,8 @@
   const retry = $(".retry");
   const result = $(".stage-result");
   const board = new RangeBoard(dialog);
+  const intro = $(".sim-intro");
+  let matchStarted = false;
   const picker = $(".course-picker");
   const course = $(".course-menu");
   let match, practice, magnify, zoom;
@@ -68,7 +81,7 @@
       : practice
         ? "Trening"
         : final
-          ? "Wynik zawodów"
+          ? "Wynik turnieju"
           : "Etap " + match.rounds.length + " / 4";
     result.classList.toggle("tournament-end", final);
     message($(".result-label"), final ? label : label + " · " + round.stage.distance + " m");
@@ -81,12 +94,17 @@
     $(".advance").hidden = practice || final;
     retry.hidden = !practice && !final;
     $(".return-match").hidden = !practice;
+    $(".practice-note").hidden = !practice || round.stage.night;
+    $(".practice-again").hidden = !practice && !final;
     $(".return-site").hidden = practice;
     $(".personal-best").hidden = practice;
     const perfect = final && match.perfect;
     $(".perfect-run").hidden = !perfect;
     $(".podium-board").hidden = !final;
-    message($(".return-match"), match.complete ? "Wróć do wyniku" : "Wróć do zawodów");
+    message(
+      $(".return-match"),
+      match.complete ? "Wróć do wyniku" : matchStarted ? "Wróć do turnieju" : "Zagraj w turnieju",
+    );
     if (perfect) {
       message(status, "Gratulacje! Masz 240 na 240 punktów. Odblokowujesz ukryty poziom. Noc meteorów.");
       const preview = new RangeView.View($(".perfect-run canvas"), bonus, 760, 240);
@@ -156,7 +174,10 @@
   }
 
   function pickCourse(open) {
-    if (open && round.state !== "ready") return;
+    if (open && !["ready", "done"].includes(round.state)) return;
+    const atMenu = dialog.dataset.state === "intro";
+    intro.hidden = !atMenu || open;
+    if (round.state === "done") result.hidden = open;
     if (open && magnify) scope(false);
     const list = $(".course-list");
     const courses = best === limit ? [...stages, bonus] : stages;
@@ -176,11 +197,23 @@
         const desc = document.createElement("span");
         desc.textContent = (stage.night ? "Noc" : stage.venue) + " · " + stage.weight + " lbs";
         button.append(canvas, title, desc);
-        button.addEventListener("click", () => startRound(new Round(stage)));
+        button.addEventListener("click", () => {
+          audio.play("release");
+          startRound(new Round(stage));
+        });
         list.append(button);
       }
     }
-    message($(".resume span"), match.complete ? "Wróć do wyniku" : "Wróć do zawodów");
+    message(
+      $(".resume span"),
+      atMenu
+        ? "Wróć do menu"
+        : round.state === "done" || match.complete
+          ? "Wróć do wyniku"
+          : matchStarted
+            ? "Wróć do turnieju"
+            : "Zagraj w turnieju",
+    );
     pad.inert = open;
     picker.hidden = !open;
     course.setAttribute("aria-expanded", String(open));
@@ -188,7 +221,10 @@
     if (open) {
       picker.scrollTop = 0;
       $(".course-list button").focus({ preventScroll: true });
-    } else hold.focus({ preventScroll: true });
+    } else
+      (atMenu ? $(".begin-match") : round.state === "done" ? $(".practice-again") : hold).focus({
+        preventScroll: true,
+      });
   }
 
   function showTools() {
@@ -291,6 +327,11 @@
     cancelAnimationFrame(request);
     round = active;
     practice = round !== match.current;
+    if (!practice && !matchStarted) {
+      board.begin();
+      matchStarted = true;
+    }
+    dialog.dataset.state = round.state;
     result.hidden = true;
     pad.hidden = false;
     pickCourse(false);
@@ -304,7 +345,7 @@
     message($(".score-limit"), " / " + (practice ? count * 10 : limit) + " pkt");
     message($(".course-menu small"), practice ? mode : "Etap " + match.rounds.length + " / " + stages.length);
     message($(".course-menu b"), round.stage.night ? "Noc" : venue);
-    message(status, (practice ? mode : "Zawody") + ". " + distance + " m. Łuk " + weight + " lbs.");
+    message(status, (practice ? mode : "Turniej") + ". " + distance + " m. Łuk " + weight + " lbs.");
     keyboard = false;
     arrows.clear();
     previous = 0;
@@ -322,7 +363,7 @@
 
   function reset() {
     match = new Match();
-    board.begin();
+    matchStarted = false;
     startRound(match.current);
   }
 
@@ -331,8 +372,15 @@
     try {
       best = Math.max(best, Number(localStorage.getItem(bestKey)) || 0);
     } catch {}
+    match = new Match();
+    round = match.current;
+    matchStarted = practice = magnify = false;
+    dialog.dataset.state = "intro";
+    result.hidden = pad.hidden = picker.hidden = $(".scope-tools").hidden = true;
+    intro.hidden = false;
     dialog.showModal();
-    reset();
+    intro.scrollTop = 0;
+    $(".begin-match").focus({ preventScroll: true });
   }
 
   function cancel() {
@@ -347,13 +395,12 @@
     }
   }
 
-  function startPointer(event, opening) {
+  function startPointer(event) {
     if (!event.isPrimary || event.button !== 0) return;
     event.preventDefault();
-    if (opening) open();
     if (!round.begin(performance.now())) return;
     keyboard = false;
-    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, opening };
+    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
     pad.setPointerCapture(pointer.id);
     updateHud();
   }
@@ -376,7 +423,7 @@
   }
 
   function keydown(event) {
-    if (!dialog.open || round.state === "done") return;
+    if (!dialog.open) return;
     if (!picker.hidden) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -384,6 +431,7 @@
       }
       return;
     }
+    if (!intro.hidden || round.state === "done") return;
     if (round.stage.scope && round.state === "ready" && !event.ctrlKey && !event.metaKey && !event.altKey) {
       if ((event.code === "KeyB" && !event.repeat) || (magnify && event.key === "Escape")) {
         event.preventDefault();
@@ -425,17 +473,20 @@
     previous = 0;
   }
 
-  play.addEventListener("pointerdown", (event) => startPointer(event, true));
+  $(".begin-match").addEventListener("click", () => {
+    audio.play("release");
+    startRound(match.current);
+  });
+  for (const button of [$(".select-map"), $(".practice-again")])
+    button.addEventListener("click", () => pickCourse(true));
   play.addEventListener("click", open);
-  pad.addEventListener("pointerdown", (event) => startPointer(event, false));
+  pad.addEventListener("pointerdown", startPointer);
   pad.addEventListener("pointermove", move);
   pad.addEventListener("pointerup", (event) => {
     if (event.pointerId !== pointer?.id) return;
     move(event);
-    const tap = pointer.opening && performance.now() - round.started < 320;
     pointer = null;
-    if (tap) cancel();
-    else shoot();
+    shoot();
   });
   for (const name of ["pointercancel", "lostpointercapture"]) {
     pad.addEventListener(name, (event) => {
@@ -460,7 +511,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       cancel();
-      audio.stop();
+      audio.close();
     }
   });
   window.addEventListener("resize", resize);
@@ -475,7 +526,9 @@
   });
   retry.addEventListener("click", () => (practice ? startRound(new Round(round.stage)) : reset()));
   course.addEventListener("click", () => pickCourse(picker.hidden));
-  $(".resume").addEventListener("click", () => (practice ? startRound(match.current) : pickCourse(false)));
+  $(".resume").addEventListener("click", () =>
+    practice && round.state !== "done" ? startRound(match.current) : pickCourse(false),
+  );
   $(".return-match").addEventListener("click", () => startRound(match.current));
   $(".advance").addEventListener("click", () => {
     if (match.advance()) startRound(match.current);
@@ -498,17 +551,23 @@
   }
   dialog.addEventListener("close", () => {
     cancel();
-    audio.stop();
+    audio.close();
     cancelAnimationFrame(request);
     view = null;
     scene.width = scene.height = 1;
     if (location.hash === "#strzelnica")
       history.replaceState(history.state, "", location.pathname + location.search);
-    play.focus({ preventScroll: true });
   });
   window.addEventListener("hashchange", () => {
     if (location.hash === "#strzelnica") open();
     else if (dialog.open) dialog.close();
   });
-  if (location.hash === "#strzelnica") open();
+  const url = new URL(location.href);
+  if (url.searchParams.has("symulator") || url.hash === "#strzelnica") {
+    url.searchParams.delete("symulator");
+    url.hash = "";
+    history.replaceState(history.state, "", url);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    open();
+  }
 })();

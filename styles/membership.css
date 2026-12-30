@@ -105,7 +105,17 @@
   width: 17px;
 }
 .quest-controls .play-range {
-  touch-action: none;
+  touch-action: manipulation;
+}
+@media (max-width: 400px) {
+  .quest-controls .play-range.button {
+    padding-inline: 11px;
+    gap: 5px;
+    font-size: 0.61rem;
+  }
+  .quest-controls .play-range .icon {
+    width: 17px;
+  }
 }
 .quest-picture {
   grid-area: scene;

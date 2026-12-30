@@ -29,18 +29,18 @@
     <link rel="manifest" href="images/site.webmanifest" />
     <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles/site.css" />
+    <link rel="stylesheet" href="styles/site.css?v=3" />
     <link rel="stylesheet" href="styles/pages.css" />
-    <link rel="stylesheet" href="styles/membership.css" />
+    <link rel="stylesheet" href="styles/membership.css?v=3" />
     <script src="scripts/site.js" defer></script>
     <script src="scripts/archer.js" defer></script>
-    <link rel="stylesheet" href="styles/game.css?v=2" />
-    <script src="scripts/round.js?v=2" defer></script>
+    <link rel="stylesheet" href="styles/game.css?v=3" />
+    <script src="scripts/round.js?v=3" defer></script>
     <script src="scripts/landscape.js?v=2" defer></script>
     <script src="scripts/range.js?v=2" defer></script>
     <script src="scripts/leaderboard.js" defer></script>
-    <script src="scripts/range-audio.js?v=2" defer></script>
-    <script src="scripts/game.js?v=2" defer></script>
+    <script src="scripts/range-audio.js?v=3" defer></script>
+    <script src="scripts/game.js?v=3" defer></script>
     <link rel="stylesheet" href="styles/viewer.css" />
     <script src="scripts/viewer.js" defer></script>
   </head>
@@ -332,7 +332,7 @@
                   <path
                     d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 1v5m0 12v5M1 12h5m12 0h5M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4"
                   /></svg
-                >Oddaj strzał
+                >Symulator strzelania
               </button>
               <button type="button" class="release text-link">
                 <span>Dalej</span
@@ -735,11 +735,61 @@
         </p>
         <p class="sr-only" role="status" aria-atomic="true"></p>
       </div>
+      <div class="range-result sim-intro" hidden>
+        <section class="sim-poster" aria-labelledby="sim-title">
+          <p class="eyebrow">Turniej Reduty Ordona</p>
+          <h3 class="display" id="sim-title">Symulator<br /><em>strzelania</em></h3>
+          <p class="sim-invite">
+            Przejdź <strong>4 mapy</strong>, oddaj <strong>24 strzały</strong> i wpisz swój nick na tablicę
+            rekordów <strong>TOP 10</strong>.
+          </p>
+          <ol class="sim-path">
+            <li>15 m</li>
+            <li>30 m</li>
+            <li>60 m</li>
+            <li>90 m</li>
+          </ol>
+          <p class="sim-secret">
+            <svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></svg
+            ><span><strong>240/240 pkt</strong> odblokuje ukryty poziom.</span>
+          </p>
+          <div class="sim-actions">
+            <button type="button" class="button begin-match">
+              Zagraj w turnieju
+              <svg
+                class="icon icon-arrow"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12h17m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+            <button type="button" class="select-map">Trening • wybierz mapę</button>
+          </div>
+        </section>
+      </div>
       <div class="range-result course-picker" hidden>
         <section class="course-card" aria-labelledby="course-heading">
           <p class="eyebrow">Trening indywidualny</p>
           <h3 id="course-heading" class="display">Wybierz <em>dystans</em></h3>
-          <p>Przećwicz wybrany tor. Twój wynik w zawodach poczeka.</p>
+          <p class="training-note">
+            Trenuj na dowolnej mapie. Tylko pełny turniej daje szansę na wpis do TOP 10.
+          </p>
           <div class="course-list"></div>
           <button type="button" class="text-link resume">
             <svg
@@ -753,7 +803,7 @@
               stroke-linejoin="round"
             >
               <path d="M20 12H4m7 7-7-7 7-7" /></svg
-            ><span>Wróć do zawodów</span>
+            ><span>Wróć do turnieju</span>
           </button>
         </section>
       </div>
@@ -853,7 +903,11 @@
               </svg>
               Zagraj ponownie
             </button>
-            <button type="button" class="return-match">Wróć do zawodów</button>
+            <p class="training-note practice-note" hidden>
+              To był trening. Aby trafić do TOP 10, ukończ turniej na 4 mapach.
+            </p>
+            <button type="button" class="practice-again" hidden>Trening • wybierz mapę</button
+            ><button type="button" class="return-match">Wróć do turnieju</button>
             <button type="button" class="return-site">Wróć do strony</button>
           </div>
           <section class="podium-board" aria-labelledby="board-title" hidden>
@@ -886,7 +940,7 @@
       <div class="game-head">
         <div class="game-brand">
           <img src="images/reduta-ordona.webp" width="453" height="295" alt="Reduta Ordona" />
-          <h2 class="sr-only" id="range-name">Strzelnica</h2>
+          <h2 class="sr-only" id="range-name">Symulator strzelania</h2>
           <button
             type="button"
             class="course-menu"
@@ -990,6 +1044,22 @@
         </div>
       </div>
     </dialog>
+    <a href="czlonkostwo.html?symulator" class="sim-launcher"
+      ><svg
+        class="icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 1v6m0 10v6M1 12h6m10 0h6M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"
+        /></svg
+      ><span>Symulator <b>strzelania</b></span></a
+    >
     <footer class="site-footer">
       <div class="wrap">
         <div class="footer-grid">
@@ -1056,7 +1126,7 @@
             <a href="o-nas.html">O Reducie</a>
             <a href="o-nas.html#trener">Trener</a>
             <a href="turnieje.html">Turnieje i wyniki</a>
-            <a href="czlonkostwo.html#co-daje-lucznictwo">Co daje łucznictwo?</a>
+            <a href="czlonkostwo.html">Co daje łucznictwo?</a>
             <a href="galeria.html">Zdjęcia i filmy</a>
             <a href="index.html#opinie">Opinie</a>
             <a href="index.html#koszulka">Koszulka klubowa</a>
@@ -1069,7 +1139,7 @@
             <a href="informacje.html#cennik">Cennik</a>
             <a href="informacje.html#dojazd">Dojazd od Ferio</a>
             <a href="czlonkostwo.html">Członkostwo</a>
-            <a href="czlonkostwo.html#regulamin">Regulamin</a>
+            <a href="czlonkostwo.html">Regulamin</a>
           </nav>
           <div>
             <h2>Kontakt</h2>
