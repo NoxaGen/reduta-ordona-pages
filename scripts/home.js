@@ -1,20 +1,3 @@
-const film = document.querySelector(".club-film");
-const video = film.querySelector("video");
-const opener = document.querySelector(".film-trigger");
-
-opener.addEventListener("click", (event) => {
-  if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  event.preventDefault();
-  video.poster = "images/klub/poznaj-lucznikow.webp";
-  if (!video.src) video.src = opener.href;
-  film.showModal();
-  video.play().catch(() => {});
-});
-film.addEventListener("click", (event) => {
-  if (event.target === film) film.close();
-});
-film.addEventListener("close", () => video.pause());
-
 for (const card of document.querySelectorAll(".activity[data-panel]")) {
   const panel = document.getElementById(card.dataset.panel);
   if (!panel?.showModal) continue;

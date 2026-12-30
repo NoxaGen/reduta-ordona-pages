@@ -30,12 +30,12 @@
     <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/site.css?v=3" />
-    <link rel="stylesheet" href="styles/home.css?v=4" />
+    <link rel="stylesheet" href="styles/home.css?v=5" />
     <script src="scripts/site.js" defer></script>
     <script src="scripts/snow.js" defer></script>
     <link rel="stylesheet" href="styles/viewer.css" />
     <script src="scripts/viewer.js" defer></script>
-    <script src="scripts/home.js" defer></script>
+    <script src="scripts/home.js?v=5" defer></script>
     <script src="scripts/jersey.js?v=4" defer></script>
     <link rel="stylesheet" href="styles/jersey.css?v=4" />
     <script src="scripts/reviews.js" defer></script>
@@ -161,23 +161,22 @@
                     <path d="M3 12h17m-7-7 7 7-7 7" />
                   </svg>
                 </a>
-                <a class="film-trigger" href="media/lucznicy-reduty-ordona.mp4" aria-haspopup="dialog">
-                  <span class="circle">
-                    <svg
-                      class="icon icon-play"
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path d="M8 5.4 19 12 8 18.6z" fill="currentColor" stroke-width="1.5" />
-                    </svg>
-                  </span>
-                  Poznaj klub
-                </a>
+                <a class="button hero-gallery" href="galeria.html">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <circle cx="8.5" cy="9.5" r="1.5" />
+                    <path d="m3 17 4-4 3 3 6-6 5 5" />
+                  </svg>
+                  Galeria</a
+                >
               </div>
             </div>
           </div>
@@ -302,34 +301,6 @@
           </svg>
         </button>
       </section>
-      <dialog class="club-film" aria-label="Poznaj klub – co daje mi strzelanie z łuku?">
-        <form method="dialog">
-          <button type="submit" class="circle" aria-label="Zamknij film" autofocus>
-            <svg
-              class="icon icon-close"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 5l14 14m0-14L5 19" />
-            </svg>
-          </button>
-        </form>
-        <video
-          controls
-          playsinline
-          preload="none"
-          aria-label="Łucznicy Reduty o treningu"
-          width="540"
-          height="960"
-        >
-          <track kind="captions" label="Polski" srclang="pl" src="media/lucznicy-reduty-ordona.vtt" default />
-        </video>
-      </dialog>
       <div id="treningi">
         <section class="schedule" id="godziny" aria-labelledby="schedule-title">
           <div class="wrap timetable">
