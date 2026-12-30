@@ -726,6 +726,42 @@ html:has(.activity-info[open]) {
   }
 }
 
+.hero-base {
+  padding-inline-end: max(0px, calc(210px - (100vw - 100%) / 2));
+}
+.partner img {
+  height: auto;
+}
+@media (min-width: 768px) and (max-width: 1070px) {
+  .hero-base .scroll-link {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .hero-base {
+    padding-inline-end: max(0px, calc(164px - (100vw - 100%) / 2));
+  }
+}
+@media (max-width: 520px) {
+  .hero-base .social a {
+    width: 36px;
+  }
+  .hero-base .social {
+    gap: 0;
+    margin-right: 0;
+  }
+  .hero-base .partner {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hero-base .partner span {
+    font-size: clamp(0.45rem, 2vw, 0.56rem);
+    letter-spacing: 0.08em;
+  }
+  .hero-base .partner img {
+    width: clamp(58px, 20vw, 84px);
+  }
+}
 .equipment {
   background: linear-gradient(120deg, #0d192d, #060c17);
   color: white;
