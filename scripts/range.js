@@ -1,8 +1,13 @@
 const RangeView = (() => {
-  const { height, distance, radius, trajectory, camera, ease, clamp } = ArcheryRound;
+  const { height, radius, trajectory, camera, ease, clamp } = ArcheryRound;
   const tau = Math.PI * 2;
-  const bow = new Image();
-  bow.src = "images/klub/luk-olimpijski-28-lbs.svg";
+  const bows = new Map(
+    ArcheryRound.stages.map((stage) => {
+      const image = new Image();
+      image.src = "images/klub/luk-olimpijski-28-lbs.svg" + "#" + stage.color;
+      return [stage.color, image];
+    }),
+  );
   const field = ["#fcf6e5", "#192035", "#10a7ed", "#ed213a", "#ffcd1b"];
 
   function circle(c, x, y, r, color, outline, lineWidth) {
@@ -47,7 +52,7 @@ const RangeView = (() => {
     line(c, "#532300", 0.005, 0, -0.015, 0, 0.015);
   }
 
-  function board() {
+  function board(distance) {
     const layer = document.createElement("canvas");
     layer.width = 1000;
     layer.height = 1480;
@@ -103,7 +108,7 @@ const RangeView = (() => {
     c.fillRect(-0.27, 1.4, 0.54, 0.27);
     c.font = "900 .176px Arial";
     c.fillStyle = "#10152b";
-    c.fillText("30 m", 0, 1.55);
+    c.fillText(distance + " m", 0, 1.55);
     return layer;
   }
 
@@ -138,27 +143,30 @@ const RangeView = (() => {
     c.restore();
   }
 
-  function surroundings(c, project, t) {
-    for (const side of [-1, 1]) {
-      const post = project(side * 1.32, 0.2, 35);
-      flag(c, post, t + side);
-      const points = [
-        [side * 0.86, 1.31, 41],
-        [side * 0.883, 1.31, 41],
-        [side * 0.883, 1.31, 9],
-        [side * 0.86, 1.31, 9],
-      ].map((p) => project(...p));
-      shape(c, "#ffeac39c", ...points.flatMap((p) => [p.x, p.y]));
-      for (const z of [38, 32, 26, 20, 14]) {
-        const a = project(side * 0.965, 1.31, z);
-        line(c, "#ffe2ac98", a.scale * 0.01, a.x, a.y, a.x + 0.045 * side * a.scale, a.y);
+  function surroundings(c, project, t, stage) {
+    const { distance } = stage;
+    if (stage.venue === "Plener") {
+      for (const side of [-1, 1]) {
+        const post = project(side * 1.28, 0.2, distance * 1.12);
+        flag(c, post, t + side);
+        const points = [
+          [side * 0.86, 1.31, distance * 1.26],
+          [side * 0.883, 1.31, distance * 1.26],
+          [side * 0.883, 1.31, distance * 0.06],
+          [side * 0.86, 1.31, distance * 0.06],
+        ].map((p) => project(...p));
+        shape(c, "#fff8ddbc", ...points.flatMap((p) => [p.x, p.y]));
+        for (let z = distance; z >= distance * 0.12; z -= 10) {
+          const a = project(side * 0.965, 1.31, z);
+          line(c, "#fff7daae", a.scale * 0.01, a.x, a.y, a.x + 0.045 * side * a.scale, a.y);
+        }
       }
     }
     const p = project(0, 1.31, distance);
     c.save();
     c.translate(p.x, p.y);
     c.scale(p.scale, p.scale);
-    shape(c, "#12152a9c", -0.45, 0.005, 0.5, 0, -0.7, 0.64, -2.61, 0.64);
+    shape(c, "#12152a70", -0.45, 0.005, 0.5, 0, -0.7, 0.64, -2.61, 0.64);
     c.restore();
   }
 
@@ -246,7 +254,7 @@ const RangeView = (() => {
     c.restore();
   }
 
-  function equipment(c, x, y, u, lift, kick, sway) {
+  function equipment(c, x, y, u, lift, kick, sway, bow) {
     c.save();
     c.translate(x - u * 195 * (1 - lift), y + u * (118 * (1 - lift) + kick * 100));
     c.rotate(-0.16 * (1 - lift) - 0.16 * kick + sway);
@@ -295,16 +303,19 @@ const RangeView = (() => {
   }
 
   class View {
-    constructor(canvas) {
+    constructor(canvas, stage, width, height) {
       this.canvas = canvas;
       this.c = canvas.getContext("2d", { alpha: false });
-      this.target = board();
-      this.resize();
+      this.resize(stage, width, height);
     }
 
-    resize() {
-      const w = this.canvas.clientWidth,
-        h = this.canvas.clientHeight;
+    resize(stage = this.stage, width, height) {
+      if (stage !== this.stage) {
+        this.stage = stage;
+        this.target = board(stage.distance);
+      }
+      const w = width || this.canvas.clientWidth,
+        h = height || this.canvas.clientHeight;
       if (!w || !h) return;
       const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(3300000 / (w * h)));
       this.canvas.width = Math.round(w * dpr);
@@ -312,20 +323,76 @@ const RangeView = (() => {
       this.c.setTransform(dpr, 0, 0, dpr, 0, 0);
       this.x = w / 2;
       this.y = h * (w < h * 0.91 ? 0.4 : 0.438);
-      this.base = Math.min(0.235 * w, 0.151 * h);
-      this.size = Math.min(0.31 * w, 0.203 * h);
+      this.base = stage.scale * Math.min(0.235 * w, 0.151 * h);
+      this.size = stage.scale * Math.min(0.31 * w, 0.203 * h);
+      this.travel = Math.max(this.size, Math.min(w * 0.16, h * 0.104));
       this.bowScale = Math.min(w / 985, h / 870);
       this.skyWidth = w / this.base + 5;
       this.skyHeight = (2 * (h - this.y)) / this.base + 5;
-      this.landscape = paintRange(
-        this.skyWidth,
-        this.skyHeight,
-        this.base,
-        Math.min((w / this.base) * 0.382, 3.42),
-      );
+      this.landscape = paintRange(this.skyWidth, this.skyHeight, this.base, stage);
     }
 
-    paint(round, now, reduced) {
+    world(x, y, r, direction, shots, time) {
+      const c = this.c;
+      const { distance } = this.stage;
+      const project = camera(x, y, r, direction, distance);
+      const target = project(0, height, distance);
+      const u = target.scale * radius;
+      const w = this.skyWidth * r,
+        h = this.skyHeight * r;
+      c.drawImage(this.landscape, target.x - w / 2, target.y - h / 2, w, h);
+      if (this.stage.venue === "Plener")
+        birds(c, target.x + r * (3.25 + Math.sin(time * 0.19) * 1.6), target.y - 5.32 * r, r * 2.7, time);
+      surroundings(c, project, time, this.stage);
+      c.drawImage(
+        this.target,
+        target.x - (500 * u) / 364,
+        target.y - (596 * u) / 364,
+        (1000 * u) / 364,
+        (1480 * u) / 364,
+      );
+      const point = (s) => project(s.x * radius, s.y * radius + height, distance);
+      shots.forEach((s, i) => {
+        if (Math.max(Math.abs(s.x), Math.abs(s.y)) <= 1.19) mark(c, point(s), i === shots.length - 1);
+      });
+
+      return { project, point, u };
+    }
+
+    lens(r, direction, shots, time, zoom, aim) {
+      const { c, x, y } = this;
+      const h = this.canvas.clientHeight;
+      const compact = x * 2 < h * 1.25;
+      const radius = Math.min(compact ? 0.191 * h : 0.211 * h, 0.77 * x);
+      const cx = compact ? x : x * 1.48;
+      const cy = compact ? Math.max(y, 0.432 * h) : y * 0.95;
+      c.save();
+      circle(c, cx, cy, radius + 6, "#0a1422", "#fff9", 1.3);
+      c.beginPath();
+      c.arc(cx, cy, radius, 0, tau);
+      c.clip();
+      this.world(cx, cy, r * zoom, direction, shots, time);
+      const shadow = c.createRadialGradient(cx, cy, radius * 0.65, cx, cy, radius);
+      shadow.addColorStop(0, "#10253100");
+      shadow.addColorStop(1, "#040e21cd");
+      circle(c, cx, cy, radius, shadow);
+      c.translate(cx, cy);
+      for (let i = 0; i < 60; i++) {
+        line(c, "#fff9", i % 5 === 0 ? 2 : 1, 0, radius - 3, 0, radius - (i % 5 === 0 ? 12 : 7));
+        c.rotate(tau / 60);
+      }
+      if (aim) reticle(c, 0, 0, Math.max(98, Math.min(radius * 0.89, r * zoom)), aim);
+      else {
+        for (let i = 0; i < 4; i++) {
+          line(c, "#0a1929af", 1, 0, radius, 0, 8);
+          c.rotate(tau / 4);
+        }
+        circle(c, 0, 0, 3, "#f30f31", "#fff", 1);
+      }
+      c.restore();
+    }
+
+    paint(round, now, reduced, magnification = 0) {
       const { x, y, c, base, size } = this;
       const { state, shots, hit, lock, landed, released } = round;
       const aiming = state === "aim";
@@ -353,26 +420,7 @@ const RangeView = (() => {
       const r = reduced
         ? size
         : base + (size - base) * Math.max(lift, zoom) * (1 - reset) + zoomSize * (1 - reset);
-      const project = camera(x, y, r, direction);
-      const target = project(0, height, distance);
-      const u = target.scale * radius;
-      const w = this.skyWidth * r,
-        h = this.skyHeight * r;
-      c.drawImage(this.landscape, target.x - w / 2, target.y - h / 2, w, h);
-      birds(c, target.x - r * (1.93 + Math.sin(time * 0.19) * 0.36), target.y - 1.6 * r, r, time);
-      surroundings(c, project, time);
-      c.drawImage(
-        this.target,
-        target.x - (500 * u) / 364,
-        target.y - (596 * u) / 364,
-        (1000 * u) / 364,
-        (1480 * u) / 364,
-      );
-      const point = (s) => project(s.x * radius, s.y * radius + height, distance);
-      shots.forEach((s, i) => {
-        if (Math.max(Math.abs(s.x), Math.abs(s.y)) <= 1.19) mark(c, point(s), i === shots.length - 1);
-      });
-
+      const { project, point, u } = this.world(x, y, r, direction, shots, time);
       if (landedNow && !reduced && impact < 0.47) {
         const p = point(hit);
         c.globalAlpha = clamp(1 - impact / 0.47);
@@ -384,10 +432,22 @@ const RangeView = (() => {
       if (visible > 0) {
         c.globalAlpha = visible;
         const sway = 0.009 * Math.sin(time * 1.95) + (aiming ? view.fatigue : 0) * 0.023 * Math.cos(time * 4);
-        equipment(c, x, y, this.bowScale, lift, flying ? Math.max(0.001, phase * 3) : 0, reduced ? 0 : sway);
+        equipment(
+          c,
+          x,
+          y,
+          this.bowScale,
+          lift,
+          flying ? Math.max(0.001, phase * 3) : 0,
+          reduced ? 0 : sway,
+          bows.get(this.stage.color),
+        );
         c.globalAlpha = 1;
       }
       if (aiming) reticle(c, x, y, Math.max(96, r), view);
+      if (magnification && this.stage.scope && !flying && !landedNow) {
+        this.lens(r, direction, shots, time, magnification, aiming ? view : null);
+      }
       return aiming ? view : null;
     }
   }

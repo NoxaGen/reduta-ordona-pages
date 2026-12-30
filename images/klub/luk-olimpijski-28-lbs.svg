@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="700" height="1350" viewBox="-100 -150 700 1350">
+ <style>#blue:target ~ .riser { fill:url(#blue-finish); stroke:#16213b; }
+#gold:target ~ .riser { fill:url(#gold-finish); stroke:#16213b; }
+#mint:target ~ .riser { fill:url(#mint-finish); stroke:#16213b; }</style>
+ <g id="blue"/><g id="mint"/><g id="gold"/>
  <defs>
+  <linearGradient id="blue-finish"><stop offset="0" stop-color="#062562"/><stop offset="0.18" stop-color="#0840a2"/><stop offset="0.52" stop-color="#127bf5"/><stop offset="0.82" stop-color="#34bcff"/><stop offset="0.97" stop-color="#80eaff"/><stop offset="1" stop-color="#f1fdff"/></linearGradient>
+  <linearGradient id="gold-finish"><stop offset="0" stop-color="#673005"/><stop offset="0.18" stop-color="#b55207"/><stop offset="0.52" stop-color="#ee900b"/><stop offset="0.82" stop-color="#ffca23"/><stop offset="0.97" stop-color="#ffeb86"/><stop offset="1" stop-color="#fff8e6"/></linearGradient>
+  <linearGradient id="mint-finish"><stop offset="0" stop-color="#053f46"/><stop offset="0.18" stop-color="#087268"/><stop offset="0.52" stop-color="#03ab9c"/><stop offset="0.82" stop-color="#32e0bb"/><stop offset="0.97" stop-color="#98ffda"/><stop offset="1" stop-color="#f4ffff"/></linearGradient>
   <linearGradient id="red">
    <stop stop-color="#4f1032"/><stop offset=".18" stop-color="#a6082e"/><stop offset=".52" stop-color="#df1635"/><stop offset=".82" stop-color="#ff3441"/><stop offset=".97" stop-color="#ff9d59"/><stop offset="1" stop-color="#ffdda5"/>
   </linearGradient>
@@ -19,7 +26,7 @@
  <path fill="#f3e7d2" d="m401-158 11 222 17-44 3-178zm7 1145 16-32-3 92z"/>
  <path fill="#ed1633" d="m402 28 31-63v26l-31 63zm3 34 29-56v13l-29 56z"/>
  <path fill="url(#dark)" d="m379 103 72-2 8 95-83 3zm-4 743h80l-7 96-69 1z"/>
- <path fill="url(#red)" stroke="#471023" stroke-width="3" fill-rule="evenodd"
+ <path class="riser" fill="url(#red)" stroke="#471023" stroke-width="3" fill-rule="evenodd"
  d="M375 156l85-2-2 106q-2 50-39 99l-5 90q0 49 37 53l49 12-1 48-86 24-36-72-6-64 4-70 9-63zm21 41 13 83 27-85zm7 118 18-21-26 10z
  M392 673l93 13 7 87-46 67 5 55-75 1 11-128zm27 110-11 60 41-60z"/>
  <path fill="#670f30" d="M375 160l17 193-10 110 17 83-18-22-9-67 4-72 9-68zM389 735l11 12-7 145-17 1z"/>

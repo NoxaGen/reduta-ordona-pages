@@ -1,5 +1,5 @@
 (() => {
-  const { Round, count } = ArcheryRound;
+  const { Round, Match, stages, count, limit } = ArcheryRound;
   const dialog = document.querySelector("#strzelnica");
   const play = document.querySelector(".play-range");
   const $ = (s) => dialog.querySelector(s);
@@ -8,7 +8,11 @@
   const hold = $(".hold");
   const sound = $(".sound");
   const retry = $(".retry");
-  const result = $(".range-result");
+  const result = $(".stage-result");
+  const board = new RangeBoard(dialog);
+  const picker = $(".course-picker");
+  const course = $(".course-menu");
+  let match, practice, magnify, zoom;
   const strength = $(".strength");
   const power = $(".draw-track i");
   const hint = $(".game-hint");
@@ -17,7 +21,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const touch = matchMedia("(pointer: coarse)");
   const arrows = new Set();
-  const bestKey = "reduta:30m:best";
+  const bestKey = "reduta:four-ranges:best";
   let view, round, pointer, request, audio;
   let previous = 0;
   let keyboard = false;
@@ -68,7 +72,7 @@
     const { shots, total } = round;
     const current = Math.min(count, shots.length + (round.state === "impact" ? 0 : 1));
     message($(".shot-index"), digits(current));
-    message($(".round-total"), String(total));
+    message($(".round-total"), String(practice ? total : match.total));
     for (const list of dialog.querySelectorAll(".round-slots")) {
       list.replaceChildren(
         ...Array.from({ length: count }, (_, i) => {
@@ -83,34 +87,131 @@
   }
 
   function finish() {
-    const { shots, total } = round;
-    const record = total > best;
-    if (record) {
-      best = total;
-      try {
-        localStorage.setItem(bestKey, String(best));
-      } catch {}
-    }
-    message($(".personal-best span"), record ? "Nowy rekord!" : "Twój rekord • " + best + " / 60");
+    const final = !practice && match.complete;
+    const total = final ? match.total : round.total;
+    const max = final ? limit : count * 10;
+    const next = stages[match.rounds.length];
+    const label = practice ? "Trening" : final ? "Wynik zawodów" : "Etap " + match.rounds.length + " / 4";
+    result.classList.toggle("tournament-end", final);
+    message($(".result-label"), final ? label : label + " · " + round.stage.distance + " m");
     message($(".final-score"), String(total));
-    message(status, "Koniec serii. Wynik " + total + " na 60.");
-    RangeView.summary($(".summary-disc canvas"), shots);
+    message($(".possible"), "/ " + max);
+    message(status, label + ". Wynik " + total + " na " + max + ".");
+    $(".stage-scores").hidden = !final;
+    $(".summary-disc").hidden = final;
+    $(".result-data .round-slots").hidden = final;
+    $(".advance").hidden = practice || final;
+    retry.hidden = !practice && !final;
+    $(".return-match").hidden = !practice;
+    $(".return-site").hidden = practice;
+    $(".personal-best").hidden = practice;
+    if (final) {
+      const record = total > best;
+      if (record) {
+        best = total;
+        try {
+          localStorage.setItem(bestKey, String(best));
+        } catch {}
+      }
+      message(
+        $(".personal-best span"),
+        record ? "Nowy rekord osobisty!" : "Twój rekord • " + best + " / " + limit,
+      );
+      $(".stage-scores").replaceChildren(
+        ...match.rounds.map(({ stage, total }) => {
+          const item = document.createElement("li");
+          const score = document.createElement("b");
+          score.textContent = total + " / 60";
+          item.append(stage.distance + " m · " + stage.weight + " lbs", score);
+          return item;
+        }),
+      );
+      board.show(match);
+    } else {
+      RangeView.summary($(".summary-disc canvas"), round.shots);
+      if (!practice) {
+        message($(".advance"), "Dalej · " + next.distance + " m / " + next.weight + " lbs");
+        message($(".personal-best span"), "Łącznie " + match.total + " / " + limit + " pkt");
+      }
+    }
     result.hidden = false;
-    retry.focus({ preventScroll: true });
+    result.scrollTop = 0;
+    (retry.hidden ? $(".advance") : retry).focus({ preventScroll: true });
+  }
+
+  function zoomTo(value) {
+    zoom = ArcheryRound.clamp(value, 2, 6);
+    $(".scope-zoom output").textContent = zoom + "×";
+    $(".zoom-out").disabled = zoom === 2;
+    $(".zoom-in").disabled = zoom === 6;
+  }
+
+  function readyHint() {
+    hint.textContent =
+      round.stage.scope && !magnify
+        ? "Włącz lornetkę, żeby przybliżyć tarczę."
+        : touch.matches
+          ? "Przesuwaj palcem. Puść, żeby strzelić."
+          : "Przesuń mysz i puść lub użyj spacji i strzałek.";
+  }
+
+  function scope(on) {
+    magnify = on;
+    $(".scope-toggle").setAttribute("aria-pressed", String(on));
+    $(".scope-zoom").hidden = !on;
+    $(".scope-toggle span").textContent = on ? "Wyłącz" : "Lornetka";
+    if (round.state === "ready") {
+      readyHint();
+      hold.focus({ preventScroll: true });
+    }
+  }
+
+  function pickCourse(open) {
+    if (open && round.state !== "ready") return;
+    if (open && !$(".course-list").childElementCount) {
+      for (const stage of stages) {
+        const button = document.createElement("button");
+        button.type = "button";
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("aria-hidden", "true");
+        const view = new RangeView.View(canvas, stage, 340, 224);
+        view.world(170, 108, view.base, { x: 0, y: 0 }, [], 0);
+        const title = document.createElement("strong");
+        title.textContent = stage.distance + " m";
+        const desc = document.createElement("span");
+        desc.textContent = stage.venue + " · " + stage.weight + " lbs";
+        button.append(canvas, title, desc);
+        button.addEventListener("click", () => startRound(new Round(stage)));
+        $(".course-list").append(button);
+      }
+    }
+    pad.inert = open;
+    picker.hidden = !open;
+    course.setAttribute("aria-expanded", String(open));
+    showTools();
+    if (open) {
+      picker.scrollTop = 0;
+      $(".course-list button").focus({ preventScroll: true });
+    } else hold.focus({ preventScroll: true });
+  }
+
+  function showTools() {
+    $(".scope-tools").hidden =
+      !picker.hidden || !round.stage.scope || !["ready", "aim"].includes(round.state);
+    course.disabled = round.state !== "ready";
   }
 
   function updateHud() {
     const { state, hit } = round;
     dialog.dataset.state = state;
+    showTools();
     pad.hidden = state === "done";
     hold.hidden = state !== "ready";
     strength.hidden = state !== "aim";
     call.hidden = state !== "impact" && state !== "flight";
     if (state === "ready") {
       scores();
-      hint.textContent = touch.matches
-        ? "Przesuwaj palcem. Puść, żeby strzelić."
-        : "Przesuń mysz i puść lub użyj spacji i strzałek.";
+      readyHint();
       if (keyboard) hold.focus({ preventScroll: true });
     } else if (state === "aim") {
       hint.textContent = "Puść, gdy celownik się zwęzi.";
@@ -129,7 +230,13 @@
             : band(hit.points)[1];
       message(
         status,
-        "Strzała " + round.shots.length + ". " + call.textContent + ". Razem " + round.total + " na 60.",
+        "Strzała " +
+          round.shots.length +
+          ". " +
+          call.textContent +
+          ". Razem " +
+          round.total +
+          " na 60 w tej serii.",
       );
     } else {
       finish();
@@ -160,6 +267,10 @@
 
   function frame(now) {
     if (!dialog.open) return;
+    if (!picker.hidden) {
+      request = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
     if (round.state === "aim" && arrows.size) {
       const step = dt * (arrows.has("Shift") ? 0.35 : 0.98);
@@ -173,25 +284,46 @@
       round.tick(now, reduced.matches);
       if (round.state !== dialog.dataset.state) updateHud();
       if (round.state === "done") return;
-      const aim = view.paint(round, now, reduced.matches);
+      const aim = view.paint(round, now, reduced.matches, magnify ? zoom : 0);
       if (aim) charge(aim);
     }
     request = requestAnimationFrame(frame);
   }
 
-  function reset() {
+  function startRound(active) {
     cancelAnimationFrame(request);
+    round = active;
+    practice = round !== match.current;
     result.hidden = true;
     pad.hidden = false;
-    status.textContent = "";
-    round = new Round();
+    pickCourse(false);
+    zoomTo(4);
+    scope(false);
+    const { distance, weight, venue } = round.stage;
+    message($(".target-distance"), distance + " m");
+    message($(".bow-weight"), weight + " lbs");
+    message($(".score-title"), practice ? "Trening" : "Łącznie");
+    message($(".score-limit"), " / " + (practice ? count * 10 : limit) + " pkt");
+    message(
+      $(".course-menu small"),
+      practice ? "Trening" : "Etap " + match.rounds.length + " / " + stages.length,
+    );
+    message($(".course-menu b"), venue);
+    message(status, (practice ? "Trening" : "Zawody") + ". " + distance + " m. Łuk " + weight + " lbs.");
     keyboard = false;
+    arrows.clear();
     previous = 0;
-    if (view) view.resize();
-    else view = new RangeView.View(scene);
+    if (view) view.resize(round.stage);
+    else view = new RangeView.View(scene, round.stage);
     updateHud();
     hold.focus({ preventScroll: true });
     frame(performance.now());
+  }
+
+  function reset() {
+    match = new Match();
+    board.begin();
+    startRound(match.current);
   }
 
   function open() {
@@ -230,7 +362,7 @@
     if (event.pointerId !== pointer?.id) return;
     const dx = event.clientX - pointer.x,
       dy = event.clientY - pointer.y;
-    round.drag(dx, dy, view.size, event.pointerType);
+    round.drag(dx, dy, view.travel, event.pointerType);
     pointer.x = event.clientX;
     pointer.y = event.clientY;
   }
@@ -245,13 +377,39 @@
 
   function keydown(event) {
     if (!dialog.open || round.state === "done") return;
+    if (!picker.hidden) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        pickCourse(false);
+      }
+      return;
+    }
+    if (
+      round.stage.scope &&
+      ["ready", "aim"].includes(round.state) &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      if (event.code === "KeyB" && !event.repeat) {
+        event.preventDefault();
+        scope(!magnify);
+        return;
+      }
+      if (["+", "-", "="].includes(event.key)) {
+        event.preventDefault();
+        scope(true);
+        zoomTo(zoom + (event.key === "-" ? -1 : 1));
+        return;
+      }
+    }
     if (event.key === "Escape" && round.state === "aim") {
       event.preventDefault();
       cancel();
       return;
     }
     if (event.key === "Tab" && round.state === "aim") cancel();
-    if (event.target.closest(".game-tools")) return;
+    if (event.target.closest(".game-tools,.course-menu,.scope-tools")) return;
     if (event.code === "Space" || event.key === "Enter") {
       event.preventDefault();
       if (event.repeat || !round.begin(performance.now())) return;
@@ -270,7 +428,7 @@
   function resize() {
     if (!dialog.open || !view || round.state === "done") return;
     cancel();
-    view.resize();
+    view.resize(round.stage);
     previous = 0;
   }
 
@@ -316,7 +474,26 @@
     unlockAudio();
     effect(false);
   });
-  retry.addEventListener("click", reset);
+  retry.addEventListener("click", () => (practice ? startRound(new Round(round.stage)) : reset()));
+  course.addEventListener("click", () => pickCourse(picker.hidden));
+  $(".resume").addEventListener("click", () => (practice ? startRound(match.current) : pickCourse(false)));
+  $(".return-match").addEventListener("click", () => startRound(match.current));
+  $(".advance").addEventListener("click", () => {
+    if (match.advance()) startRound(match.current);
+  });
+  $(".scope-toggle").addEventListener("click", () => scope(!magnify));
+  $(".zoom-in").addEventListener("click", () => zoomTo(zoom + 1));
+  $(".zoom-out").addEventListener("click", () => zoomTo(zoom - 1));
+  dialog.addEventListener(
+    "wheel",
+    (e) => {
+      if ($(".scope-tools").hidden || e.ctrlKey || !e.deltaY) return;
+      e.preventDefault();
+      if (!magnify) scope(true);
+      zoomTo(zoom - Math.sign(e.deltaY));
+    },
+    { passive: false },
+  );
   for (const name of [".leave", ".return-site"]) {
     $(name).addEventListener("click", () => dialog.close());
   }

@@ -38,6 +38,7 @@
     <script src="scripts/round.js" defer></script>
     <script src="scripts/landscape.js" defer></script>
     <script src="scripts/range.js" defer></script>
+    <script src="scripts/leaderboard.js" defer></script>
     <script src="scripts/game.js" defer></script>
     <link rel="stylesheet" href="styles/viewer.css" />
     <script src="scripts/viewer.js" defer></script>
@@ -668,7 +669,13 @@
         </div>
       </section>
     </main>
-    <dialog id="strzelnica" class="shoot" aria-labelledby="range-name" aria-describedby="range-help">
+    <dialog
+      id="strzelnica"
+      class="shoot"
+      data-rank="local"
+      aria-labelledby="range-name"
+      aria-describedby="range-help"
+    >
       <div class="game-pad">
         <canvas class="game-scene" aria-hidden="true"></canvas>
         <div class="range-hud">
@@ -678,8 +685,8 @@
             <ol class="round-slots" aria-labelledby="series-title"></ol>
           </div>
           <div class="score">
-            <p>Wynik</p>
-            <strong class="round-total">0</strong><span> / 60 pkt</span>
+            <p class="score-title">Łącznie</p>
+            <strong class="round-total">0</strong><span class="score-limit"> / 240 pkt</span>
           </div>
           <div class="game-action">
             <button type="button" class="button hold" aria-describedby="range-help" autofocus>
@@ -720,11 +727,64 @@
         </div>
         <p class="sr-only" id="range-help">
           Przytrzymaj ekran, przycisk myszy lub spację. Celuj ruchem myszy, palca lub strzałkami. Puść po
-          pełnym naciągnięciu łuku. Masz sześć strzał. Escape anuluje naciąg lub zamyka grę.
+          pełnym naciągnięciu łuku. Masz po sześć strzał na każdym z czterech torów. Na ostatnim torze włącz
+          lornetkę klawiszem B i reguluj powiększenie klawiszami plus i minus. Escape anuluje naciąg lub
+          zamyka grę.
         </p>
         <p class="sr-only" role="status" aria-atomic="true"></p>
       </div>
-      <div class="range-result" hidden>
+      <div class="range-result course-picker" hidden>
+        <section class="course-card" aria-labelledby="course-heading">
+          <p class="eyebrow">Trening indywidualny</p>
+          <h3 id="course-heading" class="display">Wybierz <em>dystans</em></h3>
+          <p>Przećwicz wybrany tor. Twój wynik w zawodach poczeka.</p>
+          <div class="course-list"></div>
+          <button type="button" class="text-link resume">
+            <svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 12H4m7 7-7-7 7-7" /></svg
+            >Wróć do zawodów
+          </button>
+        </section>
+      </div>
+      <div class="scope-tools" hidden>
+        <button
+          type="button"
+          class="scope-toggle"
+          aria-pressed="false"
+          aria-label="Lornetka"
+          title="Lornetka (B)"
+        >
+          <svg
+            class="icon"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M2 14l3-9h4l2 9m2 0 2-9h4l3 9M6 4V3h2v1m8 0V3h2v1m-8 7h4M10 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0m12 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
+            /></svg
+          ><span>Lornetka</span>
+        </button>
+        <div class="scope-zoom" hidden>
+          <button type="button" aria-label="Pomniejsz" class="zoom-out">−</button>
+          <output aria-label="Powiększenie">4×</output>
+          <button type="button" aria-label="Powiększ" class="zoom-in">+</button>
+        </div>
+      </div>
+      <div class="range-result stage-result" hidden>
         <div class="result-panel">
           <div class="summary-disc">
             <canvas
@@ -735,8 +795,9 @@
             ></canvas>
           </div>
           <div class="result-data">
-            <p class="eyebrow">Koniec serii</p>
-            <h3 class="display"><span class="final-score"></span> <em>/ 60</em></h3>
+            <p class="eyebrow result-label">Koniec serii</p>
+            <h3 class="display"><span class="final-score"></span> <em class="possible">/ 60</em></h3>
+            <ol class="stage-scores" hidden></ol>
             <span class="sr-only" id="result-title">Wyniki serii</span>
             <ol class="round-slots" aria-labelledby="result-title"></ol>
             <p class="personal-best">
@@ -753,6 +814,7 @@
                 <path d="M6 3h12v5c0 10-12 10-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 4v5m-5 0h10" /></svg
               ><span></span>
             </p>
+            <button type="button" class="button advance">Dalej</button>
             <button type="button" class="button retry">
               <svg
                 class="icon"
@@ -768,14 +830,61 @@
               </svg>
               Zagraj ponownie
             </button>
+            <button type="button" class="return-match">Wróć do zawodów</button>
             <button type="button" class="return-site">Wróć do strony</button>
           </div>
+          <section class="podium-board" aria-labelledby="board-title" hidden>
+            <div class="board-heading">
+              <h3 id="board-title" class="display">TOP <em>10</em></h3>
+              <p class="board-type">Ranking strzelnicy</p>
+            </div>
+            <p class="board-message" role="status"></p>
+            <form class="save-score" hidden>
+              <label for="nick">Twój nick</label>
+              <div>
+                <input
+                  type="text"
+                  id="nick"
+                  name="nick"
+                  autocomplete="nickname"
+                  minlength="2"
+                  maxlength="16"
+                  required
+                  aria-describedby="nick-hint"
+                /><button class="button" type="submit">Zapisz</button>
+              </div>
+              <small id="nick-hint">2–16 znaków. Litery, cyfry, łącznik lub podkreślenie.</small>
+            </form>
+            <ol class="board-list"></ol>
+            <button type="button" class="text-link reload-board" hidden>Spróbuj ponownie</button>
+          </section>
         </div>
       </div>
       <div class="game-head">
         <div class="game-brand">
           <img src="images/reduta-ordona.webp" width="453" height="295" alt="Reduta Ordona" />
-          <h2 class="display" id="range-name">Strzelnica</h2>
+          <h2 class="sr-only" id="range-name">Strzelnica</h2>
+          <button
+            type="button"
+            class="course-menu"
+            aria-label="Wybierz dystans do treningu"
+            aria-expanded="false"
+            title="Wybierz dystans do treningu"
+          >
+            <span><small>Etap 1 / 4</small><b>Hala</b></span
+            ><svg
+              class="icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 8l7 7 7-7" />
+            </svg>
+          </button>
         </div>
         <div class="game-specs">
           <div>
@@ -792,7 +901,7 @@
               <path
                 d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 1v5m0 12v5M1 12h5m12 0h5M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4"
               /></svg
-            ><span>Dystans <b>30 m</b></span>
+            ><span>Dystans <b class="target-distance">15 m</b></span>
           </div>
           <div>
             <svg
@@ -806,7 +915,7 @@
               stroke-linejoin="round"
             >
               <path d="M2 5q6-1 12 5t5 12M4 5l15 15M2 22 22 2m0 0-1 5m1-5-5 1M3 19l2 2" /></svg
-            ><span>Łuk <b>28 lbs</b></span>
+            ><span>Łuk <b class="bow-weight">18 lbs</b></span>
           </div>
         </div>
         <div class="game-tools">
